@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -84,8 +84,8 @@ const isPowerOfTwo = (value: number): boolean => {
 };
 
 void describe("sign", () => {
-  void it("should only ever answer -1, 0 or 1", () => {
-    fc.assert(
+  void it("should only ever answer -1, 0 or 1", async () => {
+    await fc.assert(
       fc.property(anyNumber, (x) => {
         assert.ok([-1, 0, 1].includes(sign(x)));
       }),
@@ -93,8 +93,8 @@ void describe("sign", () => {
     );
   });
 
-  void it("should agree with the comparison it stands for", () => {
-    fc.assert(
+  void it("should agree with the comparison it stands for", async () => {
+    await fc.assert(
       fc.property(anyNumber, (x) => {
         const expected = x < 0 ? -1 : x > 0 ? 1 : 0;
         assert.strictEqual(sign(x), expected);
@@ -103,8 +103,8 @@ void describe("sign", () => {
     );
   });
 
-  void it("should be odd around zero", () => {
-    fc.assert(
+  void it("should be odd around zero", async () => {
+    await fc.assert(
       fc.property(anyNumber, (x) => {
         assert.strictEqual(sign(-x), -sign(x) || 0);
       }),
@@ -114,8 +114,8 @@ void describe("sign", () => {
 });
 
 void describe("clamp", () => {
-  void it("should never let the result escape a well ordered range", () => {
-    fc.assert(
+  void it("should never let the result escape a well ordered range", async () => {
+    await fc.assert(
       fc.property(anyNumber, anyNumber, anyNumber, (x, a, b) => {
         fc.pre(Number.isFinite(x) && Number.isFinite(a) && Number.isFinite(b));
         const min = Math.min(a, b);
@@ -129,8 +129,8 @@ void describe("clamp", () => {
     );
   });
 
-  void it("should be idempotent", () => {
-    fc.assert(
+  void it("should be idempotent", async () => {
+    await fc.assert(
       fc.property(anyNumber, anyNumber, anyNumber, (x, a, b) => {
         const min = Math.min(a, b);
         const max = Math.max(a, b);
@@ -142,8 +142,8 @@ void describe("clamp", () => {
     );
   });
 
-  void it("should leave a value that is already inside the range untouched", () => {
-    fc.assert(
+  void it("should leave a value that is already inside the range untouched", async () => {
+    await fc.assert(
       fc.property(anyNumber, anyNumber, anyNumber, (x, a, b) => {
         const min = Math.min(a, b);
         const max = Math.max(a, b);
@@ -157,8 +157,8 @@ void describe("clamp", () => {
     );
   });
 
-  void it("should be what clamp01 restricts itself to", () => {
-    fc.assert(
+  void it("should be what clamp01 restricts itself to", async () => {
+    await fc.assert(
       fc.property(anyNumber, (x) => {
         assert.strictEqual(clamp01(x), clamp(x, 0, 1));
       }),
@@ -168,8 +168,8 @@ void describe("clamp", () => {
 });
 
 void describe("wrap", () => {
-  void it("should keep the result inside the range whichever way the bounds are given", () => {
-    fc.assert(
+  void it("should keep the result inside the range whichever way the bounds are given", async () => {
+    await fc.assert(
       fc.property(anyNumber, anyNumber, anyNumber, (x, from, to) => {
         const low = Math.min(from, to);
         const high = Math.max(from, to);
@@ -185,10 +185,10 @@ void describe("wrap", () => {
     );
   });
 
-  void it("should be unchanged by shifting the input a whole number of cycles", () => {
+  void it("should be unchanged by shifting the input a whole number of cycles", async () => {
     const cycles = fc.integer({ min: -8, max: 8 });
 
-    fc.assert(
+    await fc.assert(
       fc.property(smallInteger, smallInteger, smallInteger, cycles, (x, from, to, times) => {
         const cycle = Math.abs(to - from);
         fc.pre(cycle > 0);
@@ -199,8 +199,8 @@ void describe("wrap", () => {
     );
   });
 
-  void it("should be idempotent", () => {
-    fc.assert(
+  void it("should be idempotent", async () => {
+    await fc.assert(
       fc.property(smallInteger, smallInteger, smallInteger, (x, from, to) => {
         const once = wrap(x, from, to);
         assert.strictEqual(wrap(once, from, to), once);
@@ -209,8 +209,8 @@ void describe("wrap", () => {
     );
   });
 
-  void it("should keep an angle delta within half a turn", () => {
-    fc.assert(
+  void it("should keep an angle delta within half a turn", async () => {
+    await fc.assert(
       fc.property(finiteNumber, finiteNumber, (current, target) => {
         fc.pre(Number.isFinite(target - current));
 
@@ -224,8 +224,8 @@ void describe("wrap", () => {
 });
 
 void describe("pingPong", () => {
-  void it("should stay between zero and the length", () => {
-    fc.assert(
+  void it("should stay between zero and the length", async () => {
+    await fc.assert(
       fc.property(anyNumber, anyNumber, (x, length) => {
         fc.pre(length > 0 && isReducible(x, 0, length * 2));
 
@@ -238,10 +238,10 @@ void describe("pingPong", () => {
     );
   });
 
-  void it("should be symmetric around zero", () => {
+  void it("should be symmetric around zero", async () => {
     const length = fc.integer({ min: 1, max: 2 ** 26 });
 
-    fc.assert(
+    await fc.assert(
       fc.property(safeInteger, length, (x, size) => {
         fc.pre(Number.isSafeInteger(x + size * 2));
 
@@ -253,8 +253,8 @@ void describe("pingPong", () => {
 });
 
 void describe("normalize", () => {
-  void it("should never leave the unit interval", () => {
-    fc.assert(
+  void it("should never leave the unit interval", async () => {
+    await fc.assert(
       fc.property(anyNumber, anyNumber, anyNumber, (value, from, to) => {
         const normalized = normalize(value, from, to);
         fc.pre(!Number.isNaN(normalized));
@@ -266,8 +266,8 @@ void describe("normalize", () => {
     );
   });
 
-  void it("should pin the ends of the range to the ends of the interval", () => {
-    fc.assert(
+  void it("should pin the ends of the range to the ends of the interval", async () => {
+    await fc.assert(
       fc.property(finiteNumber, finiteNumber, (from, to) => {
         fc.pre(from < to && Number.isFinite(to - from));
 
@@ -280,8 +280,8 @@ void describe("normalize", () => {
 });
 
 void describe("nextPowerOfTwo", () => {
-  void it("should answer the smallest power of two not below its input", () => {
-    fc.assert(
+  void it("should answer the smallest power of two not below its input", async () => {
+    await fc.assert(
       fc.property(fc.integer(POWER_OF_TWO_DOMAIN), (value) => {
         const result = nextPowerOfTwo(value);
 
@@ -293,8 +293,8 @@ void describe("nextPowerOfTwo", () => {
     );
   });
 
-  void it("should be idempotent", () => {
-    fc.assert(
+  void it("should be idempotent", async () => {
+    await fc.assert(
       fc.property(fc.integer(POWER_OF_TWO_DOMAIN), (value) => {
         const once = nextPowerOfTwo(value);
         assert.strictEqual(nextPowerOfTwo(once), once);
@@ -303,7 +303,7 @@ void describe("nextPowerOfTwo", () => {
     );
   });
 
-  void it("should reject anything outside its domain instead of answering nonsense", () => {
+  void it("should reject anything outside its domain instead of answering nonsense", async () => {
     const outside = fc.oneof(
       fc.integer({ min: -(2 ** 31), max: 0 }),
       fc.integer({ min: POWER_OF_TWO_DOMAIN.max + 1, max: Number.MAX_SAFE_INTEGER }),
@@ -312,7 +312,7 @@ void describe("nextPowerOfTwo", () => {
       }),
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(outside, (value) => {
         assert.throws(() => {
           return nextPowerOfTwo(value);
@@ -324,8 +324,8 @@ void describe("nextPowerOfTwo", () => {
 });
 
 void describe("gcd", () => {
-  void it("should answer a non negative common divisor", () => {
-    fc.assert(
+  void it("should answer a non negative common divisor", async () => {
+    await fc.assert(
       fc.property(safeInteger, safeInteger, (a, b) => {
         const divisor = gcd(a, b);
         assert.ok(divisor >= 0);
@@ -341,8 +341,8 @@ void describe("gcd", () => {
     );
   });
 
-  void it("should be commutative and blind to the sign of its arguments", () => {
-    fc.assert(
+  void it("should be commutative and blind to the sign of its arguments", async () => {
+    await fc.assert(
       fc.property(safeInteger, safeInteger, (a, b) => {
         const divisor = gcd(a, b);
 
@@ -354,10 +354,10 @@ void describe("gcd", () => {
     );
   });
 
-  void it("should be the greatest of the common divisors", () => {
+  void it("should be the greatest of the common divisors", async () => {
     const factor = fc.integer({ min: 1, max: 2 ** 20 });
 
-    fc.assert(
+    await fc.assert(
       fc.property(factor, factor, factor, (common, a, b) => {
         fc.pre(Number.isSafeInteger(common * a) && Number.isSafeInteger(common * b));
 
@@ -367,8 +367,8 @@ void describe("gcd", () => {
     );
   });
 
-  void it("should absorb a zero argument", () => {
-    fc.assert(
+  void it("should absorb a zero argument", async () => {
+    await fc.assert(
       fc.property(safeInteger, (a) => {
         assert.strictEqual(gcd(a, 0), Math.abs(a));
         assert.strictEqual(gcd(0, a), Math.abs(a));
@@ -377,12 +377,12 @@ void describe("gcd", () => {
     );
   });
 
-  void it("should reject arguments that are not safe integers", () => {
+  void it("should reject arguments that are not safe integers", async () => {
     const unsafe = fc.double().filter((value) => {
       return !Number.isSafeInteger(value);
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(unsafe, safeInteger, (a, b) => {
         assert.throws(() => {
           return gcd(a, b);
@@ -397,8 +397,8 @@ void describe("gcd", () => {
 });
 
 void describe("angle conversion", () => {
-  void it("should round trip through radians", () => {
-    fc.assert(
+  void it("should round trip through radians", async () => {
+    await fc.assert(
       fc.property(finiteNumber, (degrees) => {
         const radians = degreesToRadians(degrees);
         fc.pre(Number.isFinite(radians));

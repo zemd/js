@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
@@ -80,8 +80,8 @@ afterEach(() => {
 });
 
 void describe("builder", () => {
-  void it("should reproduce the object it was given", () => {
-    fc.assert(
+  void it("should reproduce the object it was given", async () => {
+    await fc.assert(
       fc.property(params, (input) => {
         assert.deepStrictEqual(
           builder<Record<string, unknown>>(input).toJSON(),
@@ -92,8 +92,8 @@ void describe("builder", () => {
     );
   });
 
-  void it("should keep its own prototype whatever keys it is given", () => {
-    fc.assert(
+  void it("should keep its own prototype whatever keys it is given", async () => {
+    await fc.assert(
       fc.property(params, (input) => {
         assert.strictEqual(
           Object.getPrototypeOf(builder<Record<string, unknown>>(input).toJSON()),
@@ -104,8 +104,8 @@ void describe("builder", () => {
     );
   });
 
-  void it("should never share a reference with the object it was given", () => {
-    fc.assert(
+  void it("should never share a reference with the object it was given", async () => {
+    await fc.assert(
       fc.property(params, (input) => {
         const inputReferences = collectReferences(input, new Set<object>());
         const result = builder<Record<string, unknown>>(input).toJSON();
@@ -118,8 +118,8 @@ void describe("builder", () => {
     );
   });
 
-  void it("should answer the same object until something is set", () => {
-    fc.assert(
+  void it("should answer the same object until something is set", async () => {
+    await fc.assert(
       fc.property(params, (input) => {
         const instance = builder<Record<string, unknown>>(input);
         assert.strictEqual(instance.toJSON(), instance.toJSON());
@@ -128,8 +128,8 @@ void describe("builder", () => {
     );
   });
 
-  void it("should let the last write to a key win", () => {
-    fc.assert(
+  void it("should let the last write to a key win", async () => {
+    await fc.assert(
       fc.property(params, key, jsonValue, (input, name, value) => {
         const result = builder<Record<string, unknown>>(input).set(name, value).toJSON();
         assert.deepStrictEqual(result[name], structuredClone(value));
@@ -138,8 +138,8 @@ void describe("builder", () => {
     );
   });
 
-  void it("should flatten a nested builder into plain data", () => {
-    fc.assert(
+  void it("should flatten a nested builder into plain data", async () => {
+    await fc.assert(
       fc.property(params, key, params, (input, name, nested) => {
         const result = builder<Record<string, unknown>>(input)
           .set(name, builder<Record<string, unknown>>(nested) as never)
@@ -164,8 +164,8 @@ void describe("buildServerObject", () => {
     { maxKeys: 4 },
   );
 
-  void it("should keep the url it was given", () => {
-    fc.assert(
+  void it("should keep the url it was given", async () => {
+    await fc.assert(
       fc.property(fc.webUrl(), variables, (url, vars) => {
         assert.strictEqual(buildServerObject(url, vars).url, url);
       }),
@@ -173,8 +173,8 @@ void describe("buildServerObject", () => {
     );
   });
 
-  void it("should expand every variable into a server variable object", () => {
-    fc.assert(
+  void it("should expand every variable into a server variable object", async () => {
+    await fc.assert(
       fc.property(fc.webUrl(), variables, (url, vars) => {
         const built = buildServerObject(url, vars).variables ?? {};
 
@@ -190,7 +190,7 @@ void describe("buildServerObject", () => {
     );
   });
 
-  void it("should carry the specification extensions through", () => {
+  void it("should carry the specification extensions through", async () => {
     const extensions = fc.dictionary(
       fc.string({ minLength: 1, maxLength: 8 }).map((name) => {
         return `x-${name}`;
@@ -199,7 +199,7 @@ void describe("buildServerObject", () => {
       { maxKeys: 3 },
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.webUrl(), variables, extensions, (url, vars, extra) => {
         assert.partialDeepStrictEqual(buildServerObject(url, vars, extra), extra);
       }),
@@ -215,12 +215,12 @@ void describe("buildPathsObject", () => {
     { maxKeys: 4 },
   );
 
-  void it("should name every parameter after the key it was declared under", () => {
+  void it("should name every parameter after the key it was declared under", async () => {
     const path = fc.string({ minLength: 1, maxLength: 16 }).map((segment) => {
       return `/${segment}` as const;
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(path, parameters, (url, declared) => {
         const built = buildPathsObject(url, { parameters: declared });
 
@@ -238,10 +238,10 @@ void describe("buildPathsObject", () => {
 });
 
 void describe("buildLicense", () => {
-  void it("should answer the short name and the identifier of a known license", () => {
+  void it("should answer the short name and the identifier of a known license", async () => {
     const identifier = fc.constantFrom(...(Object.keys(OpenSourceLicenses) as LicenseIdentifier[]));
 
-    fc.assert(
+    await fc.assert(
       fc.property(identifier, (id) => {
         assert.deepStrictEqual(buildLicense(id), {
           name: OpenSourceLicenses[id].short,

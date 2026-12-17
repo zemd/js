@@ -1,22 +1,22 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runInNewContext } from "node:vm";
 
-import { ConsoleLoggerParser, LOG_LEVELS } from "./Logger.test-harness.ts";
+import { ConsoleLoggerParser, LOG_LEVELS, oracleJsonValue } from "./Logger.test-harness.ts";
 import { parseNestLogCall } from "./nest-log-call.ts";
 
 const logValue = fc.oneof(
-  fc.jsonValue(),
+  oracleJsonValue(),
   fc.constant(undefined),
   fc.constant("Error: generated\n    at run (/workspace/job.ts:1:1)"),
 );
 
 void describe("NestJS log-call parsing", () => {
-  void it("matches the installed ConsoleLogger for arbitrary calls", () => {
+  void it("matches the installed ConsoleLogger for arbitrary calls", async () => {
     const oracle = new ConsoleLoggerParser();
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom(...LOG_LEVELS),
         logValue,
@@ -32,10 +32,10 @@ void describe("NestJS log-call parsing", () => {
     );
   });
 
-  void it("preserves NestJS's two-argument undefined-stack distinction", () => {
+  void it("treats an undefined second argument as an absent stack", () => {
     assert.deepStrictEqual(parseNestLogCall("error", "failed", [undefined]), {
       context: undefined,
-      messages: ["failed", undefined],
+      messages: ["failed"],
       params: undefined,
       stack: undefined,
     });

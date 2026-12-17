@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
@@ -135,8 +135,8 @@ afterEach(() => {
 });
 
 void describe("get", () => {
-  void it("should read own properties only", () => {
-    fc.assert(
+  void it("should read own properties only", async () => {
+    await fc.assert(
       fc.property(object, path, (root, dotted) => {
         assert.deepStrictEqual(get(root, dotted), traverseOwn(root, dotted.split(".")));
       }),
@@ -144,8 +144,8 @@ void describe("get", () => {
     );
   });
 
-  void it("should answer null rather than undefined for a missing path", () => {
-    fc.assert(
+  void it("should answer null rather than undefined for a missing path", async () => {
+    await fc.assert(
       fc.property(object, path, (root, dotted) => {
         assert.notStrictEqual(get(root, dotted), undefined);
       }),
@@ -153,7 +153,7 @@ void describe("get", () => {
     );
   });
 
-  void it("should find every path built out of the keys of the object it is given", () => {
+  void it("should find every path built out of the keys of the object it is given", async () => {
     const objectWithPath = object.chain((root) => {
       // A dotted path cannot address a key that itself contains a dot.
       const keys = Object.keys(root).filter((name) => {
@@ -164,7 +164,7 @@ void describe("get", () => {
         : fc.tuple(fc.constant(root), fc.constantFrom(...keys));
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(objectWithPath, ([root, segment]) => {
         fc.pre(segment !== "" && root[segment] !== undefined && root[segment] !== null);
 
@@ -174,12 +174,12 @@ void describe("get", () => {
     );
   });
 
-  void it("should never leak a built-in prototype through a hostile path", () => {
+  void it("should never leak a built-in prototype through a hostile path", async () => {
     const hostilePath = fc.array(hostileKey, { minLength: 1, maxLength: 4 }).map((segments) => {
       return segments.join(".");
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(object, hostilePath, (root, dotted) => {
         const value = get(root, dotted);
         assert.ok(!PROTOTYPES.some((prototype) => Object.is(prototype, value)));
@@ -188,7 +188,7 @@ void describe("get", () => {
     );
   });
 
-  void it("should refuse a non object root", () => {
+  void it("should refuse a non object root", async () => {
     const notAnObject = fc.oneof(
       fc.constant(null),
       fc.constant(undefined),
@@ -197,7 +197,7 @@ void describe("get", () => {
       fc.boolean(),
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(notAnObject, path, (root, dotted) => {
         assert.throws(() => {
           return get(root as unknown as Record<string, unknown>, dotted);
@@ -211,8 +211,8 @@ void describe("get", () => {
 void describe("merge", () => {
   const inputs = fc.array(fc.option(object, { nil: undefined }), { maxLength: 4 });
 
-  void it("should keep its own prototype whatever it is given", () => {
-    fc.assert(
+  void it("should keep its own prototype whatever it is given", async () => {
+    await fc.assert(
       fc.property(inputs, (values) => {
         assert.strictEqual(Object.getPrototypeOf(merge(...values)), Object.prototype);
       }),
@@ -220,8 +220,8 @@ void describe("merge", () => {
     );
   });
 
-  void it("should never share a reference with its inputs", () => {
-    fc.assert(
+  void it("should never share a reference with its inputs", async () => {
+    await fc.assert(
       fc.property(inputs, (values) => {
         const inputReferences = new Set<object>();
         for (const value of values) {
@@ -237,8 +237,8 @@ void describe("merge", () => {
     );
   });
 
-  void it("should never carry prototype-pollution keys into the result", () => {
-    fc.assert(
+  void it("should never carry prototype-pollution keys into the result", async () => {
+    await fc.assert(
       fc.property(inputs, (values) => {
         const resultKeys = Object.getOwnPropertyNames(merge(...values));
 
@@ -250,8 +250,8 @@ void describe("merge", () => {
     );
   });
 
-  void it("should leave its inputs untouched", () => {
-    fc.assert(
+  void it("should leave its inputs untouched", async () => {
+    await fc.assert(
       fc.property(inputs, (values) => {
         const before = values.map((value) => {
           return JSON.stringify(value);
@@ -270,12 +270,12 @@ void describe("merge", () => {
     );
   });
 
-  void it("should let the last input win on a conflicting key", () => {
+  void it("should let the last input win on a conflicting key", async () => {
     const conflicting = fc.tuple(key, fc.integer(), fc.integer()).map(([name, first, second]) => {
       return [buildObject([[name, first]]), buildObject([[name, second]]), name, second] as const;
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(conflicting, ([first, second, name, winner]) => {
         fc.pre(!isPrototypePollutionKey(name));
 
@@ -285,14 +285,14 @@ void describe("merge", () => {
     );
   });
 
-  void it("should ignore anything that is not a plain object", () => {
+  void it("should ignore anything that is not a plain object", async () => {
     const ignored = fc.oneof(
       fc.constant(null),
       fc.constant(undefined),
       fc.array(fc.integer(), { maxLength: 4 }),
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(object, fc.array(ignored, { maxLength: 3 }), (root, noise) => {
         assert.deepStrictEqual(
           merge(root, ...(noise as (Record<string, unknown> | null | undefined)[])),
@@ -303,8 +303,8 @@ void describe("merge", () => {
     );
   });
 
-  void it("should be idempotent when merged with itself", () => {
-    fc.assert(
+  void it("should be idempotent when merged with itself", async () => {
+    await fc.assert(
       fc.property(object, (root) => {
         const once = merge(root);
         assert.deepStrictEqual(merge(once, root), once);

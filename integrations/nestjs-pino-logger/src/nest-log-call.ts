@@ -52,7 +52,7 @@ const parseMessagesAndContext = (values: readonly unknown[]): ParsedMessages => 
 };
 
 const isStackFormat = (value: unknown): value is string => {
-  return typeof value === "string" && /^(.)+\n\s+at .+:\d+:\d+/u.test(value);
+  return typeof value === "string" && /\n[ \t]+at .+:\d+:\d+/u.test(value);
 };
 
 /** Mirrors the argument parsing performed by NestJS ConsoleLogger. */
@@ -67,13 +67,18 @@ export const parseNestLogCall = (
     return { ...parsed, stack: undefined };
   }
 
+  if (values.length === 1) {
+    return { ...parseMessagesAndContext(values), stack: undefined };
+  }
+
   if (values.length === 2) {
-    if (isStackFormat(values[1])) {
+    const [firstValue, secondValue] = values;
+    if (secondValue === undefined || isStackFormat(secondValue)) {
       return {
         context: undefined,
-        messages: [values[0]],
+        messages: [firstValue],
         params: undefined,
-        stack: values[1],
+        stack: secondValue,
       };
     }
 

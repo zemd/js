@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
@@ -118,8 +118,8 @@ beforeEach(() => {
 });
 
 void describe("createLogger", () => {
-  void it("should preserve arbitrary ids and cache one logger per exact id", () => {
-    fc.assert(
+  void it("should preserve arbitrary ids and cache one logger per exact id", async () => {
+    await fc.assert(
       fc.property(loggerId, (id) => {
         const first = createLogger(id);
 
@@ -132,8 +132,8 @@ void describe("createLogger", () => {
 });
 
 void describe("payloads", () => {
-  void it("should preserve the routing and data of arbitrary string logs", () => {
-    fc.assert(
+  void it("should preserve the routing and data of arbitrary string logs", async () => {
+    await fc.assert(
       fc.property(
         loggerId,
         logLevel,
@@ -163,12 +163,12 @@ void describe("payloads", () => {
     );
   });
 
-  void it("should interpolate arbitrary strings without losing the original argument", () => {
+  void it("should interpolate arbitrary strings without losing the original argument", async () => {
     const literal = fc.string({ maxLength: 48 }).filter((value) => {
       return !value.includes("%");
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         loggerId,
         logLevel,
@@ -189,7 +189,7 @@ void describe("payloads", () => {
     );
   });
 
-  void it("should fall back to the source text when a format string cannot be processed", () => {
+  void it("should fall back to the source text when a format string cannot be processed", async () => {
     const formatterTrap = fc.constantFrom(
       "__proto__",
       "constructor",
@@ -200,7 +200,7 @@ void describe("payloads", () => {
       "%h",
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         loggerId,
         logLevel,
@@ -220,8 +220,8 @@ void describe("payloads", () => {
     );
   });
 
-  void it("should accept arbitrary non-string messages and retain every value by identity", () => {
-    fc.assert(
+  void it("should accept arbitrary non-string messages and retain every value by identity", async () => {
+    await fc.assert(
       fc.property(
         loggerId,
         logLevel,
@@ -248,8 +248,8 @@ void describe("payloads", () => {
 });
 
 void describe("disableOutput", () => {
-  void it("should apply arbitrary rule sets according to scope and specificity", () => {
-    fc.assert(
+  void it("should apply arbitrary rule sets according to scope and specificity", async () => {
+    await fc.assert(
       fc.property(
         ruleLoggerId,
         logLevel,

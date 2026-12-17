@@ -19,7 +19,7 @@ void describe("package contract", () => {
 
     assert.deepStrictEqual(packageJson["engines"], { node: ">=22.12.0" });
     assert.deepStrictEqual(packageJson["peerDependencies"], {
-      "@nestjs/common": "^12.1.2",
+      "@nestjs/common": "^12.6.3",
       pino: "^10.0.0",
       "pino-pretty": "^13.0.0",
     });

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -24,8 +24,8 @@ const hue = fc.double({ min: 0, max: 360, noNaN: true });
 const finiteChannel = fc.double({ noNaN: true, noDefaultInfinity: true });
 
 void describe("sRGB conversions", () => {
-  void it("formats every 8-bit color as a six-digit hexadecimal value", () => {
-    fc.assert(
+  void it("formats every 8-bit color as a six-digit hexadecimal value", async () => {
+    await fc.assert(
       fc.property(rgb, (color) => {
         const expected = [color.r, color.g, color.b]
           .map((value) => {
@@ -39,8 +39,8 @@ void describe("sRGB conversions", () => {
     );
   });
 
-  void it("round trips every generated 8-bit color through linear sRGB", () => {
-    fc.assert(
+  void it("round trips every generated 8-bit color through linear sRGB", async () => {
+    await fc.assert(
       fc.property(rgb, (color) => {
         const expected: RGB = { r: color.r, g: color.g, b: color.b };
 
@@ -50,8 +50,8 @@ void describe("sRGB conversions", () => {
     );
   });
 
-  void it("round trips every generated 8-bit color through OKLab", () => {
-    fc.assert(
+  void it("round trips every generated 8-bit color through OKLab", async () => {
+    await fc.assert(
       fc.property(rgb, (color) => {
         const expected: RGB = { r: color.r, g: color.g, b: color.b };
 
@@ -61,8 +61,8 @@ void describe("sRGB conversions", () => {
     );
   });
 
-  void it("round trips every generated 8-bit color through OKLCH", () => {
-    fc.assert(
+  void it("round trips every generated 8-bit color through OKLCH", async () => {
+    await fc.assert(
       fc.property(rgb, (color) => {
         const expected: RGB = { r: color.r, g: color.g, b: color.b };
 
@@ -72,8 +72,8 @@ void describe("sRGB conversions", () => {
     );
   });
 
-  void it("always emits valid OKLCH coordinates", () => {
-    fc.assert(
+  void it("always emits valid OKLCH coordinates", async () => {
+    await fc.assert(
       fc.property(rgb, (color) => {
         const converted = srgb_to_oklch(color);
 
@@ -92,8 +92,8 @@ void describe("sRGB conversions", () => {
 });
 
 void describe("out-of-gamut conversion", () => {
-  void it("clamps every finite linear channel to an 8-bit channel", () => {
-    fc.assert(
+  void it("clamps every finite linear channel to an 8-bit channel", async () => {
+    await fc.assert(
       fc.property(finiteChannel, (value) => {
         const encoded = encodeLinearSrgbChannelTo8Bit(value);
 
@@ -113,8 +113,8 @@ void describe("out-of-gamut conversion", () => {
 });
 
 void describe("sRGB gamut boundary", () => {
-  void it("finds a finite positive cusp for every hue", () => {
-    fc.assert(
+  void it("finds a finite positive cusp for every hue", async () => {
+    await fc.assert(
       fc.property(hue, (h) => {
         const radians = h * (Math.PI / 180);
         const direction = { a: Math.cos(radians), b: Math.sin(radians) };
@@ -133,8 +133,8 @@ void describe("sRGB gamut boundary", () => {
     );
   });
 
-  void it("finds a finite non-negative maximum chroma", () => {
-    fc.assert(
+  void it("finds a finite non-negative maximum chroma", async () => {
+    await fc.assert(
       fc.property(unitInterval, hue, (L, h) => {
         const chroma = find_max_chroma({ L, h });
 
@@ -145,8 +145,8 @@ void describe("sRGB gamut boundary", () => {
     );
   });
 
-  void it("treats 0 and 360 degrees as the same hue", () => {
-    fc.assert(
+  void it("treats 0 and 360 degrees as the same hue", async () => {
+    await fc.assert(
       fc.property(unitInterval, (L) => {
         assert.ok(
           Math.abs(find_max_chroma({ L, h: 360 }) - find_max_chroma({ L, h: 0 })) < 0.5 * 10 ** -12,
@@ -156,8 +156,8 @@ void describe("sRGB gamut boundary", () => {
     );
   });
 
-  void it("clamps lightness before finding the boundary", () => {
-    fc.assert(
+  void it("clamps lightness before finding the boundary", async () => {
+    await fc.assert(
       fc.property(finiteChannel, hue, (L, h) => {
         const clampedLightness = Math.min(Math.max(L, 0), 1);
         const expected = find_max_chroma({ L: clampedLightness, h });

@@ -1,17 +1,18 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
   ConsoleLoggerParser,
   createLoggerHarness,
+  oracleJsonValue,
   PINO_LEVEL_BY_NEST_LEVEL,
   writeLog,
 } from "./Logger.test-harness.ts";
 import { buildPinoMessage, formatLogMessage, PinoMessageSymbol } from "@zemd/nestjs-pino-logger";
 
 const logLevel = fc.constantFrom("debug", "log", "verbose", "warn");
-const logParameter = fc.oneof(fc.jsonValue(), fc.constant(undefined));
+const logParameter = fc.oneof(oracleJsonValue(), fc.constant(undefined));
 const logParameters = fc.array(logParameter, { maxLength: 5 });
 
 const expectedPinoArguments = (
@@ -27,9 +28,9 @@ const expectedPinoArguments = (
 };
 
 void describe("Logger properties", () => {
-  void it("routes arbitrary JSON-compatible calls without discarding parameters", () => {
+  void it("routes arbitrary JSON-compatible calls without discarding parameters", async () => {
     const oracle = new ConsoleLoggerParser();
-    fc.assert(
+    await fc.assert(
       fc.property(
         logLevel,
         fc.jsonValue(),
@@ -60,7 +61,7 @@ void describe("Logger properties", () => {
     );
   });
 
-  void it("emits structured messages once without losing merging fields", () => {
+  void it("emits structured messages once without losing merging fields", async () => {
     const oracle = new ConsoleLoggerParser();
     const mergingObject = fc.dictionary(fc.string({ maxLength: 32 }), fc.jsonValue(), {
       maxKeys: 8,
@@ -69,7 +70,7 @@ void describe("Logger properties", () => {
       nil: undefined,
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 128 }),
         interpolationValues,
@@ -118,8 +119,8 @@ void describe("Logger properties", () => {
     );
   });
 
-  void it("creates at most one cached child for every repeated context", () => {
-    fc.assert(
+  void it("creates at most one cached child for every repeated context", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.string({ maxLength: 32 }), { maxLength: 20 }),
         logLevel,

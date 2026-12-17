@@ -4,7 +4,7 @@
  * @module http-client.property.test
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -113,8 +113,8 @@ const withoutRejections = async (run: () => Promise<void>): Promise<void> => {
 };
 
 void describe("url transformers", () => {
-  void it("should never let a raw path segment change route depth", () => {
-    fc.assert(
+  void it("should never let a raw path segment change route depth", async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1, maxLength: 64 }), (input) => {
         try {
           const encoded = pathSegment(input);
@@ -234,8 +234,8 @@ void describe("method and header transformers", () => {
     );
   });
 
-  void it("should either reject a method name or forward it verbatim", () => {
-    fc.assert(
+  void it("should either reject a method name or forward it verbatim", async () => {
+    await fc.assert(
       fc.property(withInjection(METHOD_NAMES, 32), (name) => {
         let transformer: ReturnType<typeof method> | undefined;
         try {

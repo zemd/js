@@ -12,11 +12,11 @@ versioning:
     storage: repository
 
 catalog:
-  "@types/node": 26.6.5
-  fast-check: 4.10.2
-  tsdown: 0.23.1
+  "@types/node": 26.6.11
+  fast-check: 5.0.0-beta
+  tsdown: 0.23.9
   typescript: 7.0.2
-  zod: 4.6.5
+  zod: 4.6.7
 
 # Seven days; keep aligned with Dependabot's npm cooldown.
 minimumReleaseAge: 10080
@@ -28,9 +28,9 @@ minimumReleaseAgeExclude:
   - nanoid@3.3.17
 trustPolicy: no-downgrade
 
-overrides:
-  hono@<4.12.34: ^4.12.34
-  hono@>=3.8.0 <4.12.34: ^4.12.34
-  hono@>=4.12.0 <4.12.34: ^4.12.34
-  hono@>=4.7.0 <4.12.34: ^4.12.34
-  nanoid@<3.3.17: ^3.3.17
+permissions:
+  tsdown:
+    skills: true
+skills:
+  dirs:
+    - .agent/skills

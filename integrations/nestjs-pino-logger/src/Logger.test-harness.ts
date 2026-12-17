@@ -1,3 +1,4 @@
+import * as fc from "fast-check";
 import type { Logger as PinoLogger } from "pino";
 import { ConsoleLogger, type LogLevel } from "@nestjs/common";
 
@@ -20,6 +21,16 @@ export const LOG_LEVELS: readonly NestLogLevel[] = [
   "verbose",
   "warn",
 ];
+
+/**
+ * JSON values for which NestJS can serve as an oracle. NestJS merges params with
+ * Object.assign, which drops an own `__proto__` key that we intentionally keep as data.
+ */
+export const oracleJsonValue = (): fc.Arbitrary<fc.JsonValue> => {
+  return fc.jsonValue().filter((value) => {
+    return value === null || typeof value !== "object" || !Object.hasOwn(value, "__proto__");
+  });
+};
 
 /** Capture the arguments produced by the installed NestJS public logging methods. */
 export class ConsoleLoggerParser extends ConsoleLogger {
