@@ -4,10 +4,14 @@ import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } fr
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
-//#region src/semver.ts
+// src/semver.ts
 const SEMVER = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$(?![\s\S])/;
-const isSemVer = (version) => SEMVER.test(version);
-const isReleaseVersion = (version) => isSemVer(version) && !version.includes("-") && !version.includes("+");
+const isSemVer = (version) => {
+	return SEMVER.test(version);
+};
+const isReleaseVersion = (version) => {
+	return isSemVer(version) && !version.includes("-") && !version.includes("+");
+};
 const parseVersion = (version) => {
 	const [core = "", ...prerelease] = version.split("-");
 	const [major = 0, minor = 0, patch = 0] = core.split(".").map(Number);
@@ -27,8 +31,7 @@ const bumpType = (from, to) => {
 	return "patch";
 };
 
-//#endregion
-//#region src/contract-version.ts
+// src/contract-version.ts
 const BUMP_PRIORITY = {
 	patch: 0,
 	minor: 1,
@@ -66,18 +69,24 @@ const planContractVersion = (manifest, intents) => {
 			bump
 		}];
 	});
-	if (releases.length === 0) return void 0;
-	const bump = releases.reduce((highest, release) => BUMP_PRIORITY[release.bump] > BUMP_PRIORITY[highest] ? release.bump : highest, releases[0]?.bump ?? "patch");
+	if (releases.length === 0) return;
+	const bump = releases.reduce((highest, release) => {
+		return BUMP_PRIORITY[release.bump] > BUMP_PRIORITY[highest] ? release.bump : highest;
+	}, releases[0]?.bump ?? "patch");
 	return {
 		name: manifest.name,
 		currentVersion: manifest.version,
 		newVersion: bumpContractVersion(manifest.version, bump),
 		bump,
-		intentIds: releases.map(({ id }) => id).sort()
+		intentIds: releases.map(({ id }) => {
+			return id;
+		}).sort()
 	};
 };
 const reconcileContractRelease = (releases, plan) => {
-	const matching = releases.filter(({ name }) => name === plan.name);
+	const matching = releases.filter(({ name }) => {
+		return name === plan.name;
+	});
 	if (matching.length !== 1) throw new Error(`pnpm version reported ${matching.length} releases for ${plan.name}; expected exactly one`);
 	const release = matching[0];
 	if (!release) throw new Error(`pnpm version did not report ${plan.name}`);
@@ -85,8 +94,7 @@ const reconcileContractRelease = (releases, plan) => {
 	return releases;
 };
 
-//#endregion
-//#region src/pnpm.ts
+// src/pnpm.ts
 const asArray = (value, context) => {
 	if (!Array.isArray(value)) throw new Error(`${context}: expected an array, got ${typeof value}`);
 	return value;
@@ -100,34 +108,40 @@ const asString = (source, key, context) => {
 	if (typeof value !== "string") throw new Error(`${context}: expected "${key}" to be a string, got ${JSON.stringify(value)}`);
 	return value;
 };
-const isPublicWorkspacePackage = (workspacePackage) => !workspacePackage.private;
-const parseAppliedReleases = (json) => asArray(JSON.parse(json), "pnpm version -r --json").map((entry, index) => {
-	const context = `pnpm version -r --json[${index}]`;
-	const record = asRecord(entry, context);
-	return {
-		name: asString(record, "name", context),
-		currentVersion: asString(record, "currentVersion", context),
-		newVersion: asString(record, "newVersion", context)
-	};
-});
-const parseWorkspacePackages = (json) => asArray(JSON.parse(json), "pnpm list -r --json").map((entry, index) => {
-	const context = `pnpm list -r --json[${index}]`;
-	const record = asRecord(entry, context);
-	const name = asString(record, "name", context);
-	const path = asString(record, "path", context);
-	const isPrivate = record["private"] === true;
-	if (record["version"] === void 0 && isPrivate) return {
-		name,
-		path,
-		private: true
-	};
-	return {
-		name,
-		version: asString(record, "version", context),
-		path,
-		private: isPrivate
-	};
-});
+const isPublicWorkspacePackage = (workspacePackage) => {
+	return !workspacePackage.private;
+};
+const parseAppliedReleases = (json) => {
+	return asArray(JSON.parse(json), "pnpm version -r --json").map((entry, index) => {
+		const context = `pnpm version -r --json[${index}]`;
+		const record = asRecord(entry, context);
+		return {
+			name: asString(record, "name", context),
+			currentVersion: asString(record, "currentVersion", context),
+			newVersion: asString(record, "newVersion", context)
+		};
+	});
+};
+const parseWorkspacePackages = (json) => {
+	return asArray(JSON.parse(json), "pnpm list -r --json").map((entry, index) => {
+		const context = `pnpm list -r --json[${index}]`;
+		const record = asRecord(entry, context);
+		const name = asString(record, "name", context);
+		const path = asString(record, "path", context);
+		const isPrivate = record["private"] === true;
+		if (record["version"] === void 0 && isPrivate) return {
+			name,
+			path,
+			private: true
+		};
+		return {
+			name,
+			version: asString(record, "version", context),
+			path,
+			private: isPrivate
+		};
+	});
+};
 const parsePublishSummary = (json) => {
 	const published = asRecord(JSON.parse(json), "pnpm publish --report-summary")["publishedPackages"];
 	if (published === void 0) return [];
@@ -141,8 +155,7 @@ const parsePublishSummary = (json) => {
 	});
 };
 
-//#endregion
-//#region src/commands/contract-version.ts
+// src/commands/contract-version.ts
 const parseManifest$1 = (source, path) => {
 	const value = JSON.parse(source);
 	if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error(`${path}: expected a package manifest object`);
@@ -155,17 +168,25 @@ const parseManifest$1 = (source, path) => {
 		private: true
 	};
 };
-const readIntents = (directory) => readdirSync(directory).filter((file) => file.endsWith(".md") && file.toLowerCase() !== "readme.md").sort().map((file) => ({
-	id: basename(file, ".md"),
-	source: readFileSync(join(directory, file), "utf8")
-}));
+const readIntents = (directory) => {
+	return readdirSync(directory).filter((file) => {
+		return file.endsWith(".md") && file.toLowerCase() !== "readme.md";
+	}).sort().map((file) => {
+		return {
+			id: basename(file, ".md"),
+			source: readFileSync(join(directory, file), "utf8")
+		};
+	});
+};
 const parsePlan = (source, path) => {
 	const value = JSON.parse(source);
-	if (value === null) return void 0;
+	if (value === null) return;
 	if (typeof value !== "object" || Array.isArray(value)) throw new Error(`${path}: expected a contract version plan or null`);
 	const plan = value;
 	const bump = plan["bump"];
-	if (typeof plan["name"] !== "string" || typeof plan["currentVersion"] !== "string" || typeof plan["newVersion"] !== "string" || bump !== "major" && bump !== "minor" && bump !== "patch" || !Array.isArray(plan["intentIds"]) || !plan["intentIds"].every((id) => typeof id === "string")) throw new Error(`${path}: invalid contract version plan`);
+	if (typeof plan["name"] !== "string" || typeof plan["currentVersion"] !== "string" || typeof plan["newVersion"] !== "string" || bump !== "major" && bump !== "minor" && bump !== "patch" || !Array.isArray(plan["intentIds"]) || !plan["intentIds"].every((id) => {
+		return typeof id === "string";
+	})) throw new Error(`${path}: invalid contract version plan`);
 	return {
 		name: plan["name"],
 		currentVersion: plan["currentVersion"],
@@ -202,8 +223,7 @@ const contractVersion = {
 	}
 };
 
-//#endregion
-//#region src/env.ts
+// src/env.ts
 const requireEnv = (name) => {
 	const value = process.env[name];
 	if (!value) throw new Error(`${name} must be set`);
@@ -214,12 +234,12 @@ const optionalEnv = (name, fallback) => {
 	return value ? value : fallback;
 };
 
-//#endregion
-//#region src/release-tags.ts
-const packageReleaseTag = (name, version) => `${name}@${version}`;
+// src/release-tags.ts
+const packageReleaseTag = (name, version) => {
+	return `${name}@${version}`;
+};
 
-//#endregion
-//#region src/github-releases.ts
+// src/github-releases.ts
 const RELEASE_TAG_PREFIX = "release-";
 const appendPackageTable = (out, heading, packages, approvalRequired) => {
 	if (packages.length === 0) return;
@@ -270,7 +290,11 @@ const nextReleaseTag = async (api, now) => {
 	throw new Error(`could not find a free release tag for ${base}`);
 };
 const previousReleaseTag = async (api) => {
-	return (await api.listReleases()).filter((release) => release.tag_name.startsWith(RELEASE_TAG_PREFIX)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.tag_name ?? "";
+	return (await api.listReleases()).filter((release) => {
+		return release.tag_name.startsWith(RELEASE_TAG_PREFIX);
+	}).sort((a, b) => {
+		return b.created_at.localeCompare(a.created_at);
+	})[0]?.tag_name ?? "";
 };
 const createTag = async (api, tag, sha) => {
 	const response = await api.createRef(`refs/tags/${tag}`, sha);
@@ -290,10 +314,18 @@ const releasePublishedPackages = async ({ api, sha, published, staged = [], mani
 		console.log("no packages were submitted to npm, nothing to release");
 		return;
 	}
-	const publishedReleases = [...published].sort((a, b) => a.name.localeCompare(b.name));
-	const stagedReleases = [...staged].sort((a, b) => a.name.localeCompare(b.name));
-	const releases = [...publishedReleases, ...stagedReleases].sort((a, b) => a.name.localeCompare(b.name));
-	const packages = new Map(manifest.packages.map((entry) => [entry.name, entry]));
+	const publishedReleases = [...published].sort((a, b) => {
+		return a.name.localeCompare(b.name);
+	});
+	const stagedReleases = [...staged].sort((a, b) => {
+		return a.name.localeCompare(b.name);
+	});
+	const releases = [...publishedReleases, ...stagedReleases].sort((a, b) => {
+		return a.name.localeCompare(b.name);
+	});
+	const packages = new Map(manifest.packages.map((entry) => {
+		return [entry.name, entry];
+	}));
 	const submitted = /* @__PURE__ */ new Set();
 	for (const release of releases) {
 		if (submitted.has(release.name)) throw new Error(`package was submitted more than once: ${release.name}`);
@@ -301,7 +333,9 @@ const releasePublishedPackages = async ({ api, sha, published, staged = [], mani
 		const artifact = packages.get(release.name);
 		if (!artifact || artifact.version !== release.version) throw new Error(`submitted package is absent from the validated artifact: ${release.name}@${release.version}`);
 	}
-	const changelogs = new Map(manifest.packages.map((entry) => [entry.name, entry.changelog]));
+	const changelogs = new Map(manifest.packages.map((entry) => {
+		return [entry.name, entry.changelog];
+	}));
 	let failed = false;
 	for (const { name, version } of releases) if (!await createTag(api, packageReleaseTag(name, version), sha)) failed = true;
 	const releaseTag = await nextReleaseTag(api, now);
@@ -316,7 +350,9 @@ const releasePublishedPackages = async ({ api, sha, published, staged = [], mani
 			changelogs,
 			notes
 		}),
-		prerelease: releases.every(({ version }) => version.includes("-"))
+		prerelease: releases.every(({ version }) => {
+			return version.includes("-");
+		})
 	});
 	if (created.ok) console.log(`created release ${releaseTag}`);
 	else {
@@ -326,8 +362,7 @@ const releasePublishedPackages = async ({ api, sha, published, staged = [], mani
 	if (failed) throw new Error("one or more release steps failed");
 };
 
-//#endregion
-//#region src/changelog.ts
+// src/changelog.ts
 const MAX_CHANGELOG_BYTES$1 = 1048576;
 const isWithin$2 = (root, path) => {
 	const fromRoot = relative(root, path);
@@ -347,15 +382,18 @@ const changelogEntry = (packagePath, version) => {
 		return "";
 	}
 	const lines = changelog.split("\n");
-	const start = lines.findIndex((line) => line.trim().replace(/\s+-\s+\d{4}-\d{2}-\d{2}$/, "").replace(/[[\]]/g, "") === `## ${version}`);
+	const start = lines.findIndex((line) => {
+		return line.trim().replace(/\s+-\s+\d{4}-\d{2}-\d{2}$/, "").replace(/[[\]]/g, "") === `## ${version}`;
+	});
 	if (start === -1) return "";
 	const rest = lines.slice(start + 1);
-	const end = rest.findIndex((line) => line.startsWith("## "));
+	const end = rest.findIndex((line) => {
+		return line.startsWith("## ");
+	});
 	return (end === -1 ? rest : rest.slice(0, end)).join("\n").replace(/^#{1,6}\s+(.+)$/gm, "**$1**").trim();
 };
 
-//#endregion
-//#region src/package-artifact.ts
+// src/package-artifact.ts
 const MAX_PACKAGES$1 = 100;
 const MAX_TARBALL_BYTES = 52428800;
 const MAX_TOTAL_BYTES = 524288e3;
@@ -382,7 +420,9 @@ const stringField$1 = (value, key, context) => {
 };
 const portablePath = (path) => {
 	if (path === ".") return path;
-	if (path.length === 0 || path.length > 4096 || path.includes("\\") || isAbsolute(path) || path.startsWith("../") || path.split("/").some((segment) => segment === "" || segment === "." || segment === "..")) throw new Error(`invalid workspace path: ${JSON.stringify(path)}`);
+	if (path.length === 0 || path.length > 4096 || path.includes("\\") || isAbsolute(path) || path.startsWith("../") || path.split("/").some((segment) => {
+		return segment === "" || segment === "." || segment === "..";
+	})) throw new Error(`invalid workspace path: ${JSON.stringify(path)}`);
 	return path;
 };
 const validateNameVersion$1 = (name, version) => {
@@ -510,7 +550,9 @@ const validatePackageArtifact = ({ directory: inputDirectory, inspect = defaultI
 	const manifestMetadata = lstatSync(manifestPath);
 	if (!manifestMetadata.isFile() || manifestMetadata.isSymbolicLink() || manifestMetadata.size > MAX_CHANGELOG_BYTES) throw new Error("manifest.json must be a regular file of at most 1 MiB");
 	const manifest = parseManifest(readFileSync(manifestPath, "utf8"));
-	const expected = ["manifest.json", ...manifest.packages.map(({ file }) => file)].sort();
+	const expected = ["manifest.json", ...manifest.packages.map(({ file }) => {
+		return file;
+	})].sort();
 	if (entries.join("\0") !== expected.join("\0")) throw new Error("package artifact contains unexpected or missing files");
 	let totalBytes = 0;
 	for (const packageEntry of manifest.packages) {
@@ -524,15 +566,19 @@ const validatePackageArtifact = ({ directory: inputDirectory, inspect = defaultI
 	return manifest;
 };
 const workspaceFromPackageArtifact = (manifest) => {
-	return manifest.packages.map(({ name, path, version }) => ({
-		name,
-		path,
-		private: false,
-		version
-	}));
+	return manifest.packages.map(({ name, path, version }) => {
+		return {
+			name,
+			path,
+			private: false,
+			version
+		};
+	});
 };
 const tarballForPackage = (directory, manifest, packageName) => {
-	const entry = manifest.packages.find(({ name }) => name === packageName);
+	const entry = manifest.packages.find(({ name }) => {
+		return name === packageName;
+	});
 	if (!entry) throw new Error(`package is absent from the release artifact: ${packageName}`);
 	const artifact = artifactDirectory$2(directory);
 	const tarball = regularTarball(artifact, entry.file);
@@ -542,7 +588,9 @@ const tarballForPackage = (directory, manifest, packageName) => {
 const publishSummary = (manifest, packageNames) => {
 	if (new Set(packageNames).size !== packageNames.length) throw new Error("publish summary contains duplicates");
 	return { publishedPackages: packageNames.map((packageName) => {
-		const entry = manifest.packages.find(({ name }) => name === packageName);
+		const entry = manifest.packages.find(({ name }) => {
+			return name === packageName;
+		});
 		if (!entry) throw new Error(`package is absent from the release artifact: ${packageName}`);
 		return {
 			name: entry.name,
@@ -554,8 +602,7 @@ const parsePackageArtifactManifest = (source) => {
 	return parseManifest(source);
 };
 
-//#endregion
-//#region src/github.ts
+// src/github.ts
 const COMMIT_MUTATION = `
     mutation ($input: CreateCommitOnBranchInput!) {
       createCommitOnBranch(input: $input) {
@@ -588,14 +635,18 @@ const createGitHubApi = (options) => {
 			payload: text ? JSON.parse(text) : {}
 		};
 	};
-	const request = (path, method, body) => requestUrl(`${apiUrl}${path}`, method, body);
+	const request = (path, method, body) => {
+		return requestUrl(`${apiUrl}${path}`, method, body);
+	};
 	const api = {
 		repository,
 		request,
-		graphql: (query, variables) => requestUrl(graphqlUrl, "POST", {
-			query,
-			variables
-		}),
+		graphql: (query, variables) => {
+			return requestUrl(graphqlUrl, "POST", {
+				query,
+				variables
+			});
+		},
 		tagExists: async (tag) => {
 			const response = await request(`/repos/${repository}/git/ref/tags/${encodeURIComponent(tag)}`, "GET");
 			if (response.status === 404) return false;
@@ -608,14 +659,18 @@ const createGitHubApi = (options) => {
 			if (!response.ok) throw new Error(`failed to check GitHub release "${tag}": GitHub returned ${response.status}`);
 			return true;
 		},
-		createRef: (ref, sha) => request(`/repos/${repository}/git/refs`, "POST", {
-			ref,
-			sha
-		}),
-		updateRef: (ref, sha) => request(`/repos/${repository}/git/${ref}`, "PATCH", {
-			sha,
-			force: true
-		}),
+		createRef: (ref, sha) => {
+			return request(`/repos/${repository}/git/refs`, "POST", {
+				ref,
+				sha
+			});
+		},
+		updateRef: (ref, sha) => {
+			return request(`/repos/${repository}/git/${ref}`, "PATCH", {
+				sha,
+				force: true
+			});
+		},
 		listReleases: async () => {
 			const response = await request(`/repos/${repository}/releases?per_page=100`, "GET");
 			return response.ok ? response.payload : [];
@@ -632,14 +687,16 @@ const createGitHubApi = (options) => {
 			}
 			return (response.payload.body ?? "").trim();
 		},
-		createRelease: (release) => request(`/repos/${repository}/releases`, "POST", {
-			tag_name: release.tag,
-			name: release.name,
-			body: release.body,
-			draft: false,
-			prerelease: release.prerelease,
-			...release.targetCommitish === void 0 ? {} : { target_commitish: release.targetCommitish }
-		}),
+		createRelease: (release) => {
+			return request(`/repos/${repository}/releases`, "POST", {
+				tag_name: release.tag,
+				name: release.name,
+				body: release.body,
+				draft: false,
+				prerelease: release.prerelease,
+				...release.targetCommitish === void 0 ? {} : { target_commitish: release.targetCommitish }
+			});
+		},
 		createCommitOnBranch: async (branch, expectedHeadOid, message, fileChanges) => {
 			const [headline, ...body] = message.split("\n\n");
 			const rest = body.join("\n\n");
@@ -663,18 +720,20 @@ const createGitHubApi = (options) => {
 	return api;
 };
 
-//#endregion
-//#region src/commands/context.ts
-const apiFromEnv = () => createGitHubApi({
-	token: requireEnv("GITHUB_TOKEN"),
-	repository: requireEnv("GITHUB_REPOSITORY"),
-	apiUrl: optionalEnv("GITHUB_API_URL", "https://api.github.com"),
-	graphqlUrl: optionalEnv("GITHUB_GRAPHQL_URL", "https://api.github.com/graphql")
-});
+// src/commands/context.ts
+const apiFromEnv = () => {
+	return createGitHubApi({
+		token: requireEnv("GITHUB_TOKEN"),
+		repository: requireEnv("GITHUB_REPOSITORY"),
+		apiUrl: optionalEnv("GITHUB_API_URL", "https://api.github.com"),
+		graphqlUrl: optionalEnv("GITHUB_GRAPHQL_URL", "https://api.github.com/graphql")
+	});
+};
 
-//#endregion
-//#region src/commands/github-releases.ts
-const readSummary = (path) => existsSync(path) ? parsePublishSummary(readFileSync(path, "utf8")) : [];
+// src/commands/github-releases.ts
+const readSummary = (path) => {
+	return existsSync(path) ? parsePublishSummary(readFileSync(path, "utf8")) : [];
+};
 const githubReleases = {
 	usage: "<published-summary.json> <staged-summary.json> <release-manifest.json>",
 	run: async (argv) => {
@@ -690,8 +749,7 @@ const githubReleases = {
 	}
 };
 
-//#endregion
-//#region src/npm-publishing.ts
+// src/npm-publishing.ts
 const packageUrl = (registryUrl, packageName) => {
 	const registry = new URL(registryUrl);
 	if (!registry.pathname.endsWith("/")) registry.pathname += "/";
@@ -709,22 +767,44 @@ const packageExistsOnRegistry = async (packageName, registryUrl, request) => {
 };
 const planNpmPublishing = async (workspace, stagedPublishing, packageExists, releaseTagExists) => {
 	const publicPackages = workspace.filter(isPublicWorkspacePackage);
-	const submissionState = await Promise.all(publicPackages.map(async (workspacePackage) => ({
-		workspacePackage,
-		submitted: await releaseTagExists(packageReleaseTag(workspacePackage.name, workspacePackage.version))
-	})));
-	const previouslySubmittedPackages = submissionState.filter(({ submitted }) => submitted).map(({ workspacePackage: { name, version } }) => ({
-		name,
-		version
+	const submissionState = await Promise.all(publicPackages.map(async (workspacePackage) => {
+		return {
+			workspacePackage,
+			submitted: await releaseTagExists(packageReleaseTag(workspacePackage.name, workspacePackage.version))
+		};
 	}));
-	const pendingPackages = submissionState.filter(({ submitted }) => !submitted).map(({ workspacePackage }) => workspacePackage);
-	const existence = await Promise.all(pendingPackages.map(async (workspacePackage) => ({
-		name: workspacePackage.name,
-		exists: await packageExists(workspacePackage.name)
-	})));
-	const firstReleasePackages = existence.filter(({ exists }) => !exists).map(({ name }) => name);
-	const directPackages = stagedPublishing ? firstReleasePackages : existence.map(({ name }) => name);
-	const stagedPackages = stagedPublishing ? existence.filter(({ exists }) => exists).map(({ name }) => name) : [];
+	const previouslySubmittedPackages = submissionState.filter(({ submitted }) => {
+		return submitted;
+	}).map(({ workspacePackage: { name, version } }) => {
+		return {
+			name,
+			version
+		};
+	});
+	const pendingPackages = submissionState.filter(({ submitted }) => {
+		return !submitted;
+	}).map(({ workspacePackage }) => {
+		return workspacePackage;
+	});
+	const existence = await Promise.all(pendingPackages.map(async (workspacePackage) => {
+		return {
+			name: workspacePackage.name,
+			exists: await packageExists(workspacePackage.name)
+		};
+	}));
+	const firstReleasePackages = existence.filter(({ exists }) => {
+		return !exists;
+	}).map(({ name }) => {
+		return name;
+	});
+	const directPackages = stagedPublishing ? firstReleasePackages : existence.map(({ name }) => {
+		return name;
+	});
+	const stagedPackages = stagedPublishing ? existence.filter(({ exists }) => {
+		return exists;
+	}).map(({ name }) => {
+		return name;
+	}) : [];
 	let mode;
 	if (directPackages.length > 0) mode = stagedPackages.length > 0 ? "mixed" : "direct";
 	else if (stagedPackages.length > 0) mode = "staged";
@@ -738,8 +818,7 @@ const planNpmPublishing = async (workspace, stagedPublishing, packageExists, rel
 	};
 };
 
-//#endregion
-//#region src/commands/npm-publishing-mode.ts
+// src/commands/npm-publishing-mode.ts
 const parseBoolean = (value) => {
 	if (value === "true") return true;
 	if (value === "false") return false;
@@ -752,12 +831,26 @@ const npmPublishingMode = {
 		if (!workspacePath || !registryUrl || !rawStagedPublishing || !firstReleasesPath || !directPackagesPath || !stagedPackagesPath) throw new Error("usage: npm-publishing-mode <workspace-list.json> <registry-url> <staged-publishing> <first-releases.txt> <direct-packages.txt> <staged-packages.txt>");
 		const stagedPublishing = parseBoolean(rawStagedPublishing);
 		const api = apiFromEnv();
-		const plan = await planNpmPublishing(parseWorkspacePackages(readFileSync(workspacePath, "utf8")), stagedPublishing, (packageName) => packageExistsOnRegistry(packageName, registryUrl, (url, init) => fetch(url, { headers: init.headers })), (tag) => api.tagExists(tag));
-		if (plan.previouslySubmittedPackages.length > 0) console.error(`Skipping versions already recorded by immutable release tags: ${plan.previouslySubmittedPackages.map(({ name, version }) => packageReleaseTag(name, version)).join(", ")}`);
+		const plan = await planNpmPublishing(parseWorkspacePackages(readFileSync(workspacePath, "utf8")), stagedPublishing, (packageName) => {
+			return packageExistsOnRegistry(packageName, registryUrl, (url, init) => {
+				return fetch(url, { headers: init.headers });
+			});
+		}, (tag) => {
+			return api.tagExists(tag);
+		});
+		if (plan.previouslySubmittedPackages.length > 0) console.error(`Skipping versions already recorded by immutable release tags: ${plan.previouslySubmittedPackages.map(({ name, version }) => {
+			return packageReleaseTag(name, version);
+		}).join(", ")}`);
 		if (plan.firstReleasePackages.length > 0) console.error(`Regular npm publishing is required for first release: ${plan.firstReleasePackages.join(", ")}`);
-		writeFileSync(firstReleasesPath, plan.firstReleasePackages.map((packageName) => `${packageName}\n`).join(""));
-		writeFileSync(directPackagesPath, plan.directPackages.map((packageName) => `${packageName}\n`).join(""));
-		writeFileSync(stagedPackagesPath, plan.stagedPackages.map((packageName) => `${packageName}\n`).join(""));
+		writeFileSync(firstReleasesPath, plan.firstReleasePackages.map((packageName) => {
+			return `${packageName}\n`;
+		}).join(""));
+		writeFileSync(directPackagesPath, plan.directPackages.map((packageName) => {
+			return `${packageName}\n`;
+		}).join(""));
+		writeFileSync(stagedPackagesPath, plan.stagedPackages.map((packageName) => {
+			return `${packageName}\n`;
+		}).join(""));
 		process.stdout.write([
 			`mode=${plan.mode}`,
 			`pending=${plan.mode !== "none"}`,
@@ -769,8 +862,7 @@ const npmPublishingMode = {
 	}
 };
 
-//#endregion
-//#region src/commands/package-artifact.ts
+// src/commands/package-artifact.ts
 const writeExclusiveJson = (path, value) => {
 	writeFileSync(path, `${JSON.stringify(value)}\n`, {
 		encoding: "utf8",
@@ -820,10 +912,141 @@ const packageArtifact = {
 	}
 };
 
-//#endregion
-//#region src/signed-commit.ts
+// src/release-plan.ts
+const MAX_ARTIFACT_BYTES = 1048576;
+const MAX_PACKAGES = 100;
+const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
+const record$1 = (value, context) => {
+	if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error(`${context}: expected an object`);
+	return value;
+};
+const exactKeys$1 = (value, expected, context) => {
+	if (Object.keys(value).sort().join("\0") !== [...expected].sort().join("\0")) throw new Error(`${context}: expected only ${expected.join(", ")}`);
+};
+const stringField = (value, key, context) => {
+	const field = value[key];
+	if (typeof field !== "string") throw new Error(`${context}.${key}: expected a string`);
+	return field;
+};
+const validateNameVersion = (name, version, context) => {
+	if (name.length > 214 || !PACKAGE_NAME.test(name)) throw new Error(`${context}: invalid npm package name ${JSON.stringify(name)}`);
+	if (!isSemVer(version)) throw new Error(`${context}: invalid npm package version ${JSON.stringify(version)}`);
+};
+const validatePlan = (plan) => {
+	if (plan.contractVersion !== "" && !isReleaseVersion(plan.contractVersion)) throw new Error(`release plan: expected an empty or plain semver contract version, got ${JSON.stringify(plan.contractVersion)}`);
+	if (plan.packages.length > MAX_PACKAGES) throw new Error(`release plan must contain at most ${MAX_PACKAGES} packages`);
+	const names = /* @__PURE__ */ new Set();
+	for (const [index, packageRelease] of plan.packages.entries()) {
+		const context = `release plan.packages[${index}]`;
+		validateNameVersion(packageRelease.name, packageRelease.version, context);
+		if (names.has(packageRelease.name)) throw new Error(`${context}: duplicate package name ${JSON.stringify(packageRelease.name)}`);
+		names.add(packageRelease.name);
+	}
+	return plan;
+};
+const createReleasePlan = (workspace, contractVersion = "") => {
+	return validatePlan({
+		contractVersion,
+		packages: workspace.filter(isPublicWorkspacePackage).map(({ name, version }) => {
+			return {
+				name,
+				version
+			};
+		}).sort((left, right) => {
+			return left.name.localeCompare(right.name);
+		})
+	});
+};
+const parseReleasePlan = (source) => {
+	if (Buffer.byteLength(source) > MAX_ARTIFACT_BYTES) throw new Error(`release plan exceeds ${MAX_ARTIFACT_BYTES} bytes`);
+	const value = record$1(JSON.parse(source), "release plan");
+	exactKeys$1(value, ["contractVersion", "packages"], "release plan");
+	if (!Array.isArray(value["packages"])) throw new Error("release plan.packages: expected an array");
+	const packages = value["packages"].map((entry, index) => {
+		const context = `release plan.packages[${index}]`;
+		const item = record$1(entry, context);
+		exactKeys$1(item, ["name", "version"], context);
+		return {
+			name: stringField(item, "name", context),
+			version: stringField(item, "version", context)
+		};
+	});
+	return validatePlan({
+		contractVersion: stringField(value, "contractVersion", "release plan"),
+		packages
+	});
+};
+const artifactDirectory$1 = (path) => {
+	const absolute = resolve(path);
+	const metadata = lstatSync(absolute);
+	if (!metadata.isDirectory() || metadata.isSymbolicLink()) throw new Error(`${path} must be a regular directory`);
+	return realpathSync(absolute);
+};
+const createReleasePlanArtifact = (directoryPath, workspace, contractVersion = "") => {
+	const directory = artifactDirectory$1(directoryPath);
+	if (readdirSync(directory).length !== 0) throw new Error("release plan artifact directory is not empty");
+	const plan = createReleasePlan(workspace, contractVersion);
+	writeFileSync(resolve(directory, "release-plan.json"), `${JSON.stringify(plan)}\n`, {
+		encoding: "utf8",
+		flag: "wx",
+		mode: 384
+	});
+	return plan;
+};
+const validateReleasePlanArtifact = (directoryPath) => {
+	const directory = artifactDirectory$1(directoryPath);
+	const entries = readdirSync(directory);
+	if (entries.length !== 1 || entries[0] !== "release-plan.json") throw new Error("release plan artifact must contain only release-plan.json");
+	const planPath = resolve(directory, "release-plan.json");
+	const metadata = lstatSync(planPath);
+	if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size === 0 || metadata.size > MAX_ARTIFACT_BYTES) throw new Error(`release-plan.json must be a non-empty regular file of at most ${MAX_ARTIFACT_BYTES} bytes`);
+	return parseReleasePlan(readFileSync(planPath, "utf8"));
+};
+const releasePlanWorkspace = (plan) => {
+	return plan.packages.map(({ name, version }) => {
+		return {
+			name,
+			version,
+			path: ".",
+			private: false
+		};
+	});
+};
+
+// src/commands/release-plan.ts
+const manifestVersion$1 = (packagePath) => {
+	const manifest = JSON.parse(readFileSync(packagePath, "utf8"));
+	if (typeof manifest !== "object" || manifest === null || Array.isArray(manifest)) throw new Error(`${packagePath}: expected a package manifest object`);
+	const version = manifest["version"];
+	if (typeof version !== "string") throw new Error(`${packagePath}: expected a string version field`);
+	return version;
+};
+const releasePlan = {
+	usage: "create <workspace-list.json> <artifact-directory> [<contract-package.json>] | validate <artifact-directory> <workspace-output.json>",
+	run: (argv) => {
+		const [operation, firstPath, secondPath, thirdPath, ...unexpected] = argv;
+		if (operation === "create" && firstPath && secondPath && unexpected.length === 0) {
+			const workspace = parseWorkspacePackages(readFileSync(firstPath, "utf8"));
+			createReleasePlanArtifact(secondPath, workspace, thirdPath ? manifestVersion$1(thirdPath) : "");
+			return;
+		}
+		if (operation === "validate" && firstPath && secondPath && thirdPath === void 0 && unexpected.length === 0) {
+			const plan = validateReleasePlanArtifact(firstPath);
+			writeFileSync(secondPath, `${JSON.stringify(releasePlanWorkspace(plan))}\n`, {
+				encoding: "utf8",
+				flag: "wx",
+				mode: 384
+			});
+			process.stdout.write(`contract_version=${plan.contractVersion}\n`);
+			return;
+		}
+		throw new Error("usage: release-plan create <workspace-list.json> <artifact-directory> [<contract-package.json>] | validate <artifact-directory> <workspace-output.json>");
+	}
+};
+
+// src/signed-commit.ts
 const MAX_RELEASE_FILES = 1e3;
-const MAX_RELEASE_FILE_BYTES = 10485760;
+const MAX_RELEASE_FILE_BYTES = 0xa00000;
 const MAX_RELEASE_TOTAL_BYTES = 52428800;
 const MAX_REPOSITORY_PATH_BYTES = 4096;
 const isWithin = (root, path) => {
@@ -856,7 +1079,9 @@ const isPortablePackageMetadataPath = (path) => {
 	if (path === "package.json" || path === "CHANGELOG.md") return true;
 	const segments = path.split("/");
 	const filename = segments.pop();
-	return (filename === "package.json" || filename === "CHANGELOG.md") && segments.length > 0 && segments.every((segment) => segment !== "node_modules" && !segment.startsWith(".") && /^[A-Za-z0-9@_][A-Za-z0-9@._-]*$/.test(segment));
+	return (filename === "package.json" || filename === "CHANGELOG.md") && segments.length > 0 && segments.every((segment) => {
+		return segment !== "node_modules" && !segment.startsWith(".") && /^[A-Za-z0-9@_][A-Za-z0-9@._-]*$/.test(segment);
+	});
 };
 const isPortableReleaseAddition = (path) => {
 	return path === "pnpm-lock.yaml" || path === ".changeset/ledger.yaml" || isPortablePackageMetadataPath(path);
@@ -924,24 +1149,24 @@ const collectChanges = ({ git, root = process.cwd(), workspacePaths }) => {
 		})
 	};
 };
-const record$1 = (value, context) => {
+const record = (value, context) => {
 	if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error(`${context}: expected an object`);
 	return value;
 };
-const exactKeys$1 = (value, expected, context) => {
+const exactKeys = (value, expected, context) => {
 	if (Object.keys(value).sort().join("\0") !== [...expected].sort().join("\0")) throw new Error(`${context}: expected only ${expected.join(", ")}`);
 };
 const parseFileChanges = (source) => {
-	const value = record$1(JSON.parse(source), "release changes");
-	exactKeys$1(value, ["additions", "deletions"], "release changes");
+	const value = record(JSON.parse(source), "release changes");
+	exactKeys(value, ["additions", "deletions"], "release changes");
 	if (!Array.isArray(value["additions"]) || !Array.isArray(value["deletions"])) throw new Error("release changes: additions and deletions must be arrays");
 	if (value["additions"].length + value["deletions"].length > MAX_RELEASE_FILES) throw new Error(`release contains more than ${MAX_RELEASE_FILES} files`);
 	const paths = /* @__PURE__ */ new Set();
 	let totalBytes = 0;
 	return {
 		additions: value["additions"].map((entry, index) => {
-			const item = record$1(entry, `release changes.additions[${index}]`);
-			exactKeys$1(item, ["contents", "path"], `release changes.additions[${index}]`);
+			const item = record(entry, `release changes.additions[${index}]`);
+			exactKeys(item, ["contents", "path"], `release changes.additions[${index}]`);
 			if (typeof item["path"] !== "string" || typeof item["contents"] !== "string") throw new Error(`release changes.additions[${index}]: path and contents must be strings`);
 			const path = repositoryPath(item["path"]);
 			if (!isPortableReleaseAddition(path)) throw new Error(`unexpected release addition: ${path}`);
@@ -958,8 +1183,8 @@ const parseFileChanges = (source) => {
 			};
 		}),
 		deletions: value["deletions"].map((entry, index) => {
-			const item = record$1(entry, `release changes.deletions[${index}]`);
-			exactKeys$1(item, ["path"], `release changes.deletions[${index}]`);
+			const item = record(entry, `release changes.deletions[${index}]`);
+			exactKeys(item, ["path"], `release changes.deletions[${index}]`);
 			if (typeof item["path"] !== "string") throw new Error(`release changes.deletions[${index}]: path must be a string`);
 			const path = repositoryPath(item["path"]);
 			if (!isChangesetDeletion(path)) throw new Error(`unexpected release deletion: ${path}`);
@@ -980,8 +1205,7 @@ const createSignedCommit = async ({ api, baseOid, branch, message, changes }) =>
 	return api.createCommitOnBranch(branch, baseOid, message, changes);
 };
 
-//#endregion
-//#region src/release-pr-artifact.ts
+// src/release-pr-artifact.ts
 const CHANGE_FILE = "changes.json";
 const BODY_FILE = "pr-body.md";
 const MAX_BODY_BYTES = 1048576;
@@ -991,7 +1215,7 @@ const regularFile = (path, maxBytes) => {
 	if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size > maxBytes) throw new Error(`${path} must be a regular file of at most ${maxBytes} bytes`);
 	if (realpathSync(absolute) !== absolute) throw new Error(`${path} must not traverse a symbolic link`);
 };
-const artifactDirectory$1 = (path, expectedEntries) => {
+const artifactDirectory = (path, expectedEntries) => {
 	const absolute = resolve(path);
 	const metadata = lstatSync(absolute);
 	if (!metadata.isDirectory() || metadata.isSymbolicLink()) throw new Error(`${path} must be a regular directory`);
@@ -999,7 +1223,7 @@ const artifactDirectory$1 = (path, expectedEntries) => {
 	return realpathSync(absolute);
 };
 const createReleasePrArtifact = ({ artifactDirectory: output, git, prBodyPath, root = process.cwd(), workspacePaths }) => {
-	const directory = artifactDirectory$1(output, []);
+	const directory = artifactDirectory(output, []);
 	regularFile(prBodyPath, MAX_BODY_BYTES);
 	const body = readFileSync(prBodyPath);
 	const changes = collectChanges({
@@ -1018,7 +1242,7 @@ const createReleasePrArtifact = ({ artifactDirectory: output, git, prBodyPath, r
 	});
 };
 const readReleasePrArtifact = (path) => {
-	const directory = artifactDirectory$1(path, [BODY_FILE, CHANGE_FILE]);
+	const directory = artifactDirectory(path, [BODY_FILE, CHANGE_FILE]);
 	const changesPath = resolve(directory, CHANGE_FILE);
 	const bodyPath = resolve(directory, BODY_FILE);
 	regularFile(changesPath, 73400320);
@@ -1029,29 +1253,31 @@ const readReleasePrArtifact = (path) => {
 	};
 };
 
-//#endregion
-//#region src/commands/release-pr-artifact.ts
+// src/commands/release-pr-artifact.ts
 const releasePrArtifact = {
 	usage: "<workspace-list.json> <pr-body.md> <artifact-directory>",
 	run: (argv) => {
 		const [workspacePath, prBodyPath, artifactDirectory] = argv;
 		if (!workspacePath || !prBodyPath || !artifactDirectory) throw new Error("usage: release-pr-artifact <workspace-list.json> <pr-body.md> <artifact-directory>");
 		const workspace = parseWorkspacePackages(readFileSync(workspacePath, "utf8"));
-		const git = (args) => execFileSync("git", [...args], {
-			encoding: "utf8",
-			maxBuffer: 16777216
-		});
+		const git = (args) => {
+			return execFileSync("git", [...args], {
+				encoding: "utf8",
+				maxBuffer: 16777216
+			});
+		};
 		createReleasePrArtifact({
 			artifactDirectory,
 			git,
 			prBodyPath,
-			workspacePaths: workspace.map(({ path }) => path)
+			workspacePaths: workspace.map(({ path }) => {
+				return path;
+			})
 		});
 	}
 };
 
-//#endregion
-//#region src/release-pr-body.ts
+// src/release-pr-body.ts
 const badge = {
 	major: "**major**",
 	minor: "**minor**",
@@ -1060,7 +1286,9 @@ const badge = {
 	new: "first release"
 };
 const prepare = (applied, workspace) => {
-	const packages = new Map(workspace.map((entry) => [entry.name, entry]));
+	const packages = new Map(workspace.map((entry) => {
+		return [entry.name, entry];
+	}));
 	return applied.map((release) => {
 		const entry = packages.get(release.name);
 		if (!entry) throw new Error(`release package ${release.name} is missing from the workspace snapshot`);
@@ -1073,7 +1301,9 @@ const prepare = (applied, workspace) => {
 			kind: firstRelease ? "new" : bumpType(release.currentVersion, release.newVersion),
 			internal: entry.private
 		};
-	}).sort((a, b) => a.name.localeCompare(b.name));
+	}).sort((a, b) => {
+		return a.name.localeCompare(b.name);
+	});
 };
 const changelogDetails = (out, release) => {
 	const transition = release.from ? `${release.from} &rarr; <b>${release.to}</b>` : `<b>${release.to}</b>`;
@@ -1089,8 +1319,12 @@ const changelogDetails = (out, release) => {
 };
 const renderReleasePrBody = (applied, workspace) => {
 	const prepared = prepare(applied, workspace);
-	const releases = prepared.filter((release) => !release.internal);
-	const internal = prepared.filter((release) => release.internal);
+	const releases = prepared.filter((release) => {
+		return !release.internal;
+	});
+	const internal = prepared.filter((release) => {
+		return release.internal;
+	});
 	const out = [];
 	out.push("## Release summary");
 	out.push("");
@@ -1130,8 +1364,7 @@ const renderReleasePrBody = (applied, workspace) => {
 	return `${out.join("\n")}\n`;
 };
 
-//#endregion
-//#region src/commands/release-pr-body.ts
+// src/commands/release-pr-body.ts
 const releasePrBody = {
 	usage: "<releases.json> <workspace-list.json>",
 	run: (argv) => {
@@ -1141,132 +1374,7 @@ const releasePrBody = {
 	}
 };
 
-//#endregion
-//#region src/release-plan.ts
-const MAX_ARTIFACT_BYTES = 1048576;
-const MAX_PACKAGES = 100;
-const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
-const record = (value, context) => {
-	if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error(`${context}: expected an object`);
-	return value;
-};
-const exactKeys = (value, expected, context) => {
-	if (Object.keys(value).sort().join("\0") !== [...expected].sort().join("\0")) throw new Error(`${context}: expected only ${expected.join(", ")}`);
-};
-const stringField = (value, key, context) => {
-	const field = value[key];
-	if (typeof field !== "string") throw new Error(`${context}.${key}: expected a string`);
-	return field;
-};
-const validateNameVersion = (name, version, context) => {
-	if (name.length > 214 || !PACKAGE_NAME.test(name)) throw new Error(`${context}: invalid npm package name ${JSON.stringify(name)}`);
-	if (!isSemVer(version)) throw new Error(`${context}: invalid npm package version ${JSON.stringify(version)}`);
-};
-const validatePlan = (plan) => {
-	if (plan.contractVersion !== "" && !isReleaseVersion(plan.contractVersion)) throw new Error(`release plan: expected an empty or plain semver contract version, got ${JSON.stringify(plan.contractVersion)}`);
-	if (plan.packages.length > MAX_PACKAGES) throw new Error(`release plan must contain at most ${MAX_PACKAGES} packages`);
-	const names = /* @__PURE__ */ new Set();
-	for (const [index, packageRelease] of plan.packages.entries()) {
-		const context = `release plan.packages[${index}]`;
-		validateNameVersion(packageRelease.name, packageRelease.version, context);
-		if (names.has(packageRelease.name)) throw new Error(`${context}: duplicate package name ${JSON.stringify(packageRelease.name)}`);
-		names.add(packageRelease.name);
-	}
-	return plan;
-};
-const createReleasePlan = (workspace, contractVersion = "") => validatePlan({
-	contractVersion,
-	packages: workspace.filter(isPublicWorkspacePackage).map(({ name, version }) => ({
-		name,
-		version
-	})).sort((left, right) => left.name.localeCompare(right.name))
-});
-const parseReleasePlan = (source) => {
-	if (Buffer.byteLength(source) > MAX_ARTIFACT_BYTES) throw new Error(`release plan exceeds ${MAX_ARTIFACT_BYTES} bytes`);
-	const value = record(JSON.parse(source), "release plan");
-	exactKeys(value, ["contractVersion", "packages"], "release plan");
-	if (!Array.isArray(value["packages"])) throw new Error("release plan.packages: expected an array");
-	const packages = value["packages"].map((entry, index) => {
-		const context = `release plan.packages[${index}]`;
-		const item = record(entry, context);
-		exactKeys(item, ["name", "version"], context);
-		return {
-			name: stringField(item, "name", context),
-			version: stringField(item, "version", context)
-		};
-	});
-	return validatePlan({
-		contractVersion: stringField(value, "contractVersion", "release plan"),
-		packages
-	});
-};
-const artifactDirectory = (path) => {
-	const absolute = resolve(path);
-	const metadata = lstatSync(absolute);
-	if (!metadata.isDirectory() || metadata.isSymbolicLink()) throw new Error(`${path} must be a regular directory`);
-	return realpathSync(absolute);
-};
-const createReleasePlanArtifact = (directoryPath, workspace, contractVersion = "") => {
-	const directory = artifactDirectory(directoryPath);
-	if (readdirSync(directory).length !== 0) throw new Error("release plan artifact directory is not empty");
-	const plan = createReleasePlan(workspace, contractVersion);
-	writeFileSync(resolve(directory, "release-plan.json"), `${JSON.stringify(plan)}\n`, {
-		encoding: "utf8",
-		flag: "wx",
-		mode: 384
-	});
-	return plan;
-};
-const validateReleasePlanArtifact = (directoryPath) => {
-	const directory = artifactDirectory(directoryPath);
-	const entries = readdirSync(directory);
-	if (entries.length !== 1 || entries[0] !== "release-plan.json") throw new Error("release plan artifact must contain only release-plan.json");
-	const planPath = resolve(directory, "release-plan.json");
-	const metadata = lstatSync(planPath);
-	if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size === 0 || metadata.size > MAX_ARTIFACT_BYTES) throw new Error(`release-plan.json must be a non-empty regular file of at most ${MAX_ARTIFACT_BYTES} bytes`);
-	return parseReleasePlan(readFileSync(planPath, "utf8"));
-};
-const releasePlanWorkspace = (plan) => plan.packages.map(({ name, version }) => ({
-	name,
-	version,
-	path: ".",
-	private: false
-}));
-
-//#endregion
-//#region src/commands/release-plan.ts
-const manifestVersion$1 = (packagePath) => {
-	const manifest = JSON.parse(readFileSync(packagePath, "utf8"));
-	if (typeof manifest !== "object" || manifest === null || Array.isArray(manifest)) throw new Error(`${packagePath}: expected a package manifest object`);
-	const version = manifest["version"];
-	if (typeof version !== "string") throw new Error(`${packagePath}: expected a string version field`);
-	return version;
-};
-const releasePlan = {
-	usage: "create <workspace-list.json> <artifact-directory> [<contract-package.json>] | validate <artifact-directory> <workspace-output.json>",
-	run: (argv) => {
-		const [operation, firstPath, secondPath, thirdPath, ...unexpected] = argv;
-		if (operation === "create" && firstPath && secondPath && unexpected.length === 0) {
-			const workspace = parseWorkspacePackages(readFileSync(firstPath, "utf8"));
-			createReleasePlanArtifact(secondPath, workspace, thirdPath ? manifestVersion$1(thirdPath) : "");
-			return;
-		}
-		if (operation === "validate" && firstPath && secondPath && thirdPath === void 0 && unexpected.length === 0) {
-			const plan = validateReleasePlanArtifact(firstPath);
-			writeFileSync(secondPath, `${JSON.stringify(releasePlanWorkspace(plan))}\n`, {
-				encoding: "utf8",
-				flag: "wx",
-				mode: 384
-			});
-			process.stdout.write(`contract_version=${plan.contractVersion}\n`);
-			return;
-		}
-		throw new Error("usage: release-plan create <workspace-list.json> <artifact-directory> [<contract-package.json>] | validate <artifact-directory> <workspace-output.json>");
-	}
-};
-
-//#endregion
-//#region src/shared-workflows.ts
+// src/shared-workflows.ts
 const renderSharedReleaseBody = ({ repository, version, sha, workflows, changelog, notes }) => {
 	const major = version.split(".")[0];
 	const out = [];
@@ -1325,7 +1433,11 @@ const releaseSharedWorkflows = async ({ api, sha, version, packagePath, workflow
 	const releases = await api.listReleases();
 	if (!await api.tagExists(tag) && !await putTag(api, tag, sha, false)) throw new Error(`could not create ${tag}`);
 	if (!await putTag(api, `v${version.split(".")[0]}`, sha, true)) throw new Error(`could not move the major tag for ${tag}`);
-	const previousTag = releases.filter((release) => isReleaseVersion(release.tag_name.replace(/^v/, ""))).sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.tag_name ?? "";
+	const previousTag = releases.filter((release) => {
+		return isReleaseVersion(release.tag_name.replace(/^v/, ""));
+	}).sort((a, b) => {
+		return b.created_at.localeCompare(a.created_at);
+	})[0]?.tag_name ?? "";
 	const created = await api.createRelease({
 		tag,
 		name: `Shared workflows ${tag}`,
@@ -1343,8 +1455,7 @@ const releaseSharedWorkflows = async ({ api, sha, version, packagePath, workflow
 	console.log(`created release ${tag} at ${sha}`);
 };
 
-//#endregion
-//#region src/commands/shared-workflows-release.ts
+// src/commands/shared-workflows-release.ts
 const manifestVersion = (packagePath) => {
 	const manifest = JSON.parse(readFileSync(packagePath, "utf8"));
 	if (typeof manifest !== "object" || manifest === null || !("version" in manifest)) throw new Error(`${packagePath} has no version field`);
@@ -1369,13 +1480,14 @@ const sharedWorkflowsRelease = {
 			sha: requireEnv("GITHUB_SHA"),
 			version: manifestVersion(packagePath),
 			packagePath: dirname(packagePath),
-			workflows: readdirSync(workflowsDir).filter((file) => file.startsWith("shared-") && file.endsWith(".yml")).sort()
+			workflows: readdirSync(workflowsDir).filter((file) => {
+				return file.startsWith("shared-") && file.endsWith(".yml");
+			}).sort()
 		});
 	}
 };
 
-//#endregion
-//#region src/commands/signed-commit.ts
+// src/commands/signed-commit.ts
 const signedCommit = {
 	usage: "<branch> <message> <base-oid> <artifact-directory>",
 	run: async (argv) => {
@@ -1393,8 +1505,7 @@ const signedCommit = {
 	}
 };
 
-//#endregion
-//#region src/commands/index.ts
+// src/commands/index.ts
 const commands = {
 	"contract-version": contractVersion,
 	"github-releases": githubReleases,
@@ -1406,14 +1517,17 @@ const commands = {
 	"shared-workflows-release": sharedWorkflowsRelease,
 	"signed-commit": signedCommit
 };
-const usage = () => [
-	"usage: gha.mjs <command> [args]",
-	"",
-	...Object.entries(commands).map(([name, command]) => `  ${name} ${command.usage}`)
-].join("\n");
+const usage = () => {
+	return [
+		"usage: gha.mjs <command> [args]",
+		"",
+		...Object.entries(commands).map(([name, command]) => {
+			return `  ${name} ${command.usage}`;
+		})
+	].join("\n");
+};
 
-//#endregion
-//#region src/cli.ts
+// src/cli.ts
 const [name, ...argv] = process.argv.slice(2);
 const command = name === void 0 ? void 0 : commands[name];
 if (!command) {
@@ -1427,5 +1541,4 @@ try {
 	process.exitCode = 1;
 }
 
-//#endregion
 export {  };
