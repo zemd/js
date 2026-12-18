@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { flickr } from "./index.ts";
 
 void test("debug logging never includes the Flickr API key", async (context) => {
-  const debug = context.mock.method(console, "debug", () => undefined);
-  const fetchMock = context.mock.method(globalThis, "fetch", async () => Response.json({}));
+  const debug = context.mock.method(console, "debug", () => {
+    return undefined;
+  });
+  const fetchMock = context.mock.method(globalThis, "fetch", async () => {
+    return Response.json({});
+  });
 
   await flickr("FLICKR_AUDIT_CANARY", { debug: true }).activity.userComments({});
 

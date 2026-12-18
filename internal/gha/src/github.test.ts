@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { mock, test, type Mock } from "node:test";
-
 import { createGitHubApi } from "./github.ts";
 
-const okResponse = (body: unknown): Response => new Response(JSON.stringify(body), { status: 200 });
-const fetchReturning = (response: Response): Mock<typeof globalThis.fetch> =>
-  mock.fn<typeof globalThis.fetch>(async () => response);
+const okResponse = (body: unknown): Response => {
+  return new Response(JSON.stringify(body), { status: 200 });
+};
+const fetchReturning = (response: Response): Mock<typeof globalThis.fetch> => {
+  return mock.fn<typeof globalThis.fetch>(async () => {
+    return response;
+  });
+};
 
 void test("authenticates and versions every REST call", async () => {
   const fetch = fetchReturning(okResponse({ ok: true }));

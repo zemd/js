@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-
 import {
   BUNDLE,
   examplesDir,
@@ -33,12 +32,20 @@ void test("release jobs configure the npm cache after runner allocation", () => 
 });
 
 void test("shared workflow platform and release conventions are fixed", () => {
-  const sharedFiles = yamlFiles(workflowsDir).filter((file) => file.startsWith("shared-"));
-  const shared = sharedFiles.map((file) => read(workflowsDir, file));
+  const sharedFiles = yamlFiles(workflowsDir).filter((file) => {
+    return file.startsWith("shared-");
+  });
+  const shared = sharedFiles.map((file) => {
+    return read(workflowsDir, file);
+  });
   const corepackWorkflow = read(workflowsDir, "shared-pnpm-update.yml");
   const regularShared = sharedFiles
-    .filter((file) => file !== "shared-pnpm-update.yml")
-    .map((file) => read(workflowsDir, file));
+    .filter((file) => {
+      return file !== "shared-pnpm-update.yml";
+    })
+    .map((file) => {
+      return read(workflowsDir, file);
+    });
   const examples = [read(examplesDir, "repo-ci.yml"), read(examplesDir, "repo-release.yml")];
   const removedInputs = [
     "node-version",
@@ -53,17 +60,17 @@ void test("shared workflow platform and release conventions are fixed", () => {
       assert.doesNotMatch(workflow, new RegExp(`^ {6}${input}:$`, "m"));
       assert.doesNotMatch(workflow, new RegExp(`\\binputs\\.${input}(?![a-z0-9-])`));
     }
-    for (const example of examples) assert.ok(!example.includes(`${input}:`));
+    for (const example of examples) {
+      assert.ok(!example.includes(`${input}:`));
+    }
   }
 
-  const setupNodeReferences = regularShared.reduce(
-    (count, workflow) => count + [...workflow.matchAll(/^ {8}uses: actions\/setup-node@/gm)].length,
-    0,
-  );
-  const fixedNodeVersions = regularShared.reduce(
-    (count, workflow) => count + [...workflow.matchAll(/^ {10}node-version: "lts\/\*"$/gm)].length,
-    0,
-  );
+  const setupNodeReferences = regularShared.reduce((count, workflow) => {
+    return count + [...workflow.matchAll(/^ {8}uses: actions\/setup-node@/gm)].length;
+  }, 0);
+  const fixedNodeVersions = regularShared.reduce((count, workflow) => {
+    return count + [...workflow.matchAll(/^ {10}node-version: "lts\/\*"$/gm)].length;
+  }, 0);
   assert.ok(setupNodeReferences > 0);
   assert.strictEqual(fixedNodeVersions, setupNodeReferences);
   assert.strictEqual([...corepackWorkflow.matchAll(/^ {8}uses: actions\/setup-node@/gm)].length, 1);
@@ -351,7 +358,9 @@ void test("keeps the npm token out of staging and requires it for first releases
   assert.match(source, /NPM_TOKEN:\n(?: {8}.*\n) {8}required: false/);
   assert.strictEqual(source.match(/NODE_AUTH_TOKEN: \$\{\{ secrets\.NPM_TOKEN \}\}/g)?.length, 1);
   assert.deepStrictEqual(
-    secretReferences(source).sort((left, right) => left.localeCompare(right)),
+    secretReferences(source).sort((left, right) => {
+      return left.localeCompare(right);
+    }),
     ["NPM_TOKEN", "RELEASE_BRANCHKEEPER_PRIVATE_KEY", "RELEASE_PUBLISHER_PRIVATE_KEY"],
   );
   assert.strictEqual(source.match(/^ {10}package-manager-cache: false$/gm)?.length, 5);
@@ -362,7 +371,9 @@ void test("keeps the npm token out of staging and requires it for first releases
   assert.ok(caller.includes("NPM_TOKEN: ${{ secrets.NPM_TOKEN }}"));
   assert.ok(example.includes("NPM_TOKEN: ${{ secrets.NPM_TOKEN }}"));
   assert.deepStrictEqual(
-    secretReferences(example).sort((left, right) => left.localeCompare(right)),
+    secretReferences(example).sort((left, right) => {
+      return left.localeCompare(right);
+    }),
     ["NPM_TOKEN", "RELEASE_BRANCHKEEPER_PRIVATE_KEY", "RELEASE_PUBLISHER_PRIVATE_KEY"],
   );
 });

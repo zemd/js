@@ -1,3 +1,11 @@
+import {
+  Body,
+  HttpClient,
+  RequestTransformer,
+  ResponseHandler,
+  UrlTransformer,
+} from "@zemd/http-client";
+
 import type {
   DeleteCommentPathParams,
   DeleteCommentReactionPathParams,
@@ -130,15 +138,18 @@ import type {
   PutWebhookRequestBody,
   PutWebhookResponse,
 } from "@figma/rest-api-spec";
-import type { HttpClient } from "@zemd/http-client";
-import { Fetcher, RequestTransformer, UrlTransformer } from "@zemd/http-client";
 
 export const figma = (initialTransformers: HttpClient.Transformer[]) => {
-  const fetcher = Fetcher.make([
-    UrlTransformer.prependPath("https://api.figma.com"),
+  const api = HttpClient.make([
+    UrlTransformer.baseUrl("https://api.figma.com"),
     RequestTransformer.jsonContentType(),
     ...initialTransformers,
   ]);
+  const request = async <T>(url: string, transformers: HttpClient.Transformer[]): Promise<T> => {
+    const handler = ResponseHandler.match({ "2xx": Body.json<T>() });
+    const { data } = await ResponseHandler.bind(HttpClient.make(transformers, api), handler)(url);
+    return data;
+  };
   return {
     v1: {
       files: {
@@ -147,7 +158,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetFileResponse>(
+          return request<GetFileResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}`,
             transformers,
           );
@@ -156,19 +167,19 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetFileNodesPathParams["file_key"],
           options: GetFileNodesQueryParams,
         ) => {
-          return fetcher<GetFileNodesResponse>(
+          return request<GetFileNodesResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/nodes`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
         },
         getImageFills: async (fileKey: GetImageFillsPathParams["file_key"]) => {
-          return fetcher<GetImageFillsResponse>(
+          return request<GetImageFillsResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/images`,
             [RequestTransformer.setMethod("GET")],
           );
         },
         getFileMeta: async (fileKey: GetFileMetaPathParams["file_key"]) => {
-          return fetcher<GetFileMetaResponse>(
+          return request<GetFileMetaResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/meta`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -181,7 +192,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetFileVersionsResponse>(
+          return request<GetFileVersionsResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/versions`,
             transformers,
           );
@@ -194,7 +205,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetCommentsResponse>(
+          return request<GetCommentsResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/comments`,
             transformers,
           );
@@ -203,7 +214,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: PostCommentPathParams["file_key"],
           obj: PostCommentRequestBody,
         ) => {
-          return fetcher<PostCommentResponse>(
+          return request<PostCommentResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/comments`,
             [RequestTransformer.setMethod("POST"), RequestTransformer.setBody(JSON.stringify(obj))],
           );
@@ -212,7 +223,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: DeleteCommentPathParams["file_key"],
           commentId: DeleteCommentPathParams["comment_id"],
         ) => {
-          return fetcher<DeleteCommentResponse>(
+          return request<DeleteCommentResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/comments/${UrlTransformer.encodePathSegment(commentId)}`,
             [RequestTransformer.setMethod("DELETE")],
           );
@@ -226,7 +237,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetCommentReactionsResponse>(
+          return request<GetCommentReactionsResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/comments/${UrlTransformer.encodePathSegment(commentId)}/reactions`,
             transformers,
           );
@@ -236,7 +247,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           commentId: PostCommentReactionPathParams["comment_id"],
           obj: PostCommentReactionRequestBody,
         ) => {
-          return fetcher<PostCommentReactionResponse>(
+          return request<PostCommentReactionResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/comments/${UrlTransformer.encodePathSegment(commentId)}/reactions`,
             [RequestTransformer.setMethod("POST"), RequestTransformer.setBody(JSON.stringify(obj))],
           );
@@ -246,37 +257,37 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           commentId: DeleteCommentReactionPathParams["comment_id"],
           options: DeleteCommentReactionQueryParams,
         ) => {
-          return fetcher<DeleteCommentReactionResponse>(
+          return request<DeleteCommentReactionResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/comments/${UrlTransformer.encodePathSegment(commentId)}/reactions`,
             [RequestTransformer.setMethod("DELETE"), UrlTransformer.appendQuery(options)],
           );
         },
         getFileComponents: async (fileKey: GetFileComponentsPathParams["file_key"]) => {
-          return fetcher<GetFileComponentsResponse>(
+          return request<GetFileComponentsResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/components`,
             [RequestTransformer.setMethod("GET")],
           );
         },
         getFileComponentSets: async (fileKey: GetFileComponentSetsPathParams["file_key"]) => {
-          return fetcher<GetFileComponentSetsResponse>(
+          return request<GetFileComponentSetsResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/component_sets`,
             [RequestTransformer.setMethod("GET")],
           );
         },
         getFileStyles: async (fileKey: GetFileStylesPathParams["file_key"]) => {
-          return fetcher<GetFileStylesResponse>(
+          return request<GetFileStylesResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/styles`,
             [RequestTransformer.setMethod("GET")],
           );
         },
         getLocalVariables: async (fileKey: GetLocalVariablesPathParams["file_key"]) => {
-          return fetcher<GetLocalVariablesResponse>(
+          return request<GetLocalVariablesResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/variables/local`,
             [RequestTransformer.setMethod("GET")],
           );
         },
         getPublishedVariables: async (fileKey: GetPublishedVariablesPathParams["file_key"]) => {
-          return fetcher<GetPublishedVariablesResponse>(
+          return request<GetPublishedVariablesResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/variables/published`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -285,7 +296,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: PostVariablesPathParams["file_key"],
           obj: PostVariablesRequestBody,
         ) => {
-          return fetcher<PostVariablesResponse>(
+          return request<PostVariablesResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/variables`,
             [RequestTransformer.setMethod("POST"), RequestTransformer.setBody(JSON.stringify(obj))],
           );
@@ -298,7 +309,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetDevResourcesResponse>(
+          return request<GetDevResourcesResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/dev_resources`,
             transformers,
           );
@@ -307,7 +318,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: DeleteDevResourcePathParams["file_key"],
           devResourceId: DeleteDevResourcePathParams["dev_resource_id"],
         ) => {
-          return fetcher<DeleteDevResourceResponse>(
+          return request<DeleteDevResourceResponse>(
             `/v1/files/${UrlTransformer.encodePathSegment(fileKey)}/dev_resources/${UrlTransformer.encodePathSegment(devResourceId)}`,
             [RequestTransformer.setMethod("DELETE")],
           );
@@ -318,7 +329,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetImagesPathParams["file_key"],
           options: GetImagesQueryParams,
         ) => {
-          return fetcher<GetImagesResponse>(
+          return request<GetImagesResponse>(
             `/v1/images/${UrlTransformer.encodePathSegment(fileKey)}`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
@@ -326,7 +337,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       teams: {
         getTeamProjects: async (teamId: GetTeamProjectsPathParams["team_id"]) => {
-          return fetcher<GetTeamProjectsResponse>(
+          return request<GetTeamProjectsResponse>(
             `/v1/teams/${UrlTransformer.encodePathSegment(teamId)}/projects`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -339,7 +350,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetTeamComponentsResponse>(
+          return request<GetTeamComponentsResponse>(
             `/v1/teams/${UrlTransformer.encodePathSegment(teamId)}/components`,
             transformers,
           );
@@ -352,7 +363,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetTeamComponentSetsResponse>(
+          return request<GetTeamComponentSetsResponse>(
             `/v1/teams/${UrlTransformer.encodePathSegment(teamId)}/component_sets`,
             transformers,
           );
@@ -365,7 +376,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetTeamStylesResponse>(
+          return request<GetTeamStylesResponse>(
             `/v1/teams/${UrlTransformer.encodePathSegment(teamId)}/styles`,
             transformers,
           );
@@ -373,7 +384,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       projects: {
         getProjectMeta: async (projectId: GetProjectMetaPathParams["project_id"]) => {
-          return fetcher<GetProjectMetaResponse>(
+          return request<GetProjectMetaResponse>(
             `/v1/projects/${UrlTransformer.encodePathSegment(projectId)}/meta`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -386,7 +397,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetProjectFilesResponse>(
+          return request<GetProjectFilesResponse>(
             `/v1/projects/${UrlTransformer.encodePathSegment(projectId)}/files`,
             transformers,
           );
@@ -394,12 +405,12 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       me: {
         getMe: async () => {
-          return fetcher<GetMeResponse>(`/v1/me`, [RequestTransformer.setMethod("GET")]);
+          return request<GetMeResponse>(`/v1/me`, [RequestTransformer.setMethod("GET")]);
         },
       },
       components: {
         getComponent: async (key: GetComponentPathParams["key"]) => {
-          return fetcher<GetComponentResponse>(
+          return request<GetComponentResponse>(
             `/v1/components/${UrlTransformer.encodePathSegment(key)}`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -407,7 +418,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       component_sets: {
         getComponentSet: async (key: GetComponentSetPathParams["key"]) => {
-          return fetcher<GetComponentSetResponse>(
+          return request<GetComponentSetResponse>(
             `/v1/component_sets/${UrlTransformer.encodePathSegment(key)}`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -415,7 +426,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       styles: {
         getStyle: async (key: GetStylePathParams["key"]) => {
-          return fetcher<GetStyleResponse>(`/v1/styles/${UrlTransformer.encodePathSegment(key)}`, [
+          return request<GetStyleResponse>(`/v1/styles/${UrlTransformer.encodePathSegment(key)}`, [
             RequestTransformer.setMethod("GET"),
           ]);
         },
@@ -426,12 +437,12 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetActivityLogsResponse>(`/v1/activity_logs`, transformers);
+          return request<GetActivityLogsResponse>(`/v1/activity_logs`, transformers);
         },
       },
       developer_logs: {
         getDeveloperLogs: async (obj: GetDeveloperLogsRequestBody) => {
-          return fetcher<PostDeveloperLogsResponse>(`/v1/developer_logs`, [
+          return request<PostDeveloperLogsResponse>(`/v1/developer_logs`, [
             RequestTransformer.setMethod("POST"),
             RequestTransformer.setBody(JSON.stringify(obj)),
           ]);
@@ -439,7 +450,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       ai_usage: {
         getAiUsageDaily: async (options: GetAiUsageDailyQueryParams) => {
-          return fetcher<GetAiUsageDailyResponse>(`/v1/ai_usage/daily`, [
+          return request<GetAiUsageDailyResponse>(`/v1/ai_usage/daily`, [
             RequestTransformer.setMethod("GET"),
             UrlTransformer.appendQuery(options),
           ]);
@@ -451,18 +462,18 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetPaymentsResponse>(`/v1/payments`, transformers);
+          return request<GetPaymentsResponse>(`/v1/payments`, transformers);
         },
       },
       dev_resources: {
         postDevResources: async (obj: PostDevResourcesRequestBody) => {
-          return fetcher<PostDevResourcesResponse>(`/v1/dev_resources`, [
+          return request<PostDevResourcesResponse>(`/v1/dev_resources`, [
             RequestTransformer.setMethod("POST"),
             RequestTransformer.setBody(JSON.stringify(obj)),
           ]);
         },
         putDevResources: async (obj: PutDevResourcesRequestBody) => {
-          return fetcher<PutDevResourcesResponse>(`/v1/dev_resources`, [
+          return request<PutDevResourcesResponse>(`/v1/dev_resources`, [
             RequestTransformer.setMethod("PUT"),
             RequestTransformer.setBody(JSON.stringify(obj)),
           ]);
@@ -473,7 +484,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetLibraryAnalyticsComponentActionsPathParams["file_key"],
           options: GetLibraryAnalyticsComponentActionsQueryParams,
         ) => {
-          return fetcher<GetLibraryAnalyticsComponentActionsResponse>(
+          return request<GetLibraryAnalyticsComponentActionsResponse>(
             `/v1/analytics/libraries/${UrlTransformer.encodePathSegment(fileKey)}/component/actions`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
@@ -482,7 +493,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetLibraryAnalyticsComponentUsagesPathParams["file_key"],
           options: GetLibraryAnalyticsComponentUsagesQueryParams,
         ) => {
-          return fetcher<GetLibraryAnalyticsComponentUsagesResponse>(
+          return request<GetLibraryAnalyticsComponentUsagesResponse>(
             `/v1/analytics/libraries/${UrlTransformer.encodePathSegment(fileKey)}/component/usages`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
@@ -491,7 +502,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetLibraryAnalyticsStyleActionsPathParams["file_key"],
           options: GetLibraryAnalyticsStyleActionsQueryParams,
         ) => {
-          return fetcher<GetLibraryAnalyticsStyleActionsResponse>(
+          return request<GetLibraryAnalyticsStyleActionsResponse>(
             `/v1/analytics/libraries/${UrlTransformer.encodePathSegment(fileKey)}/style/actions`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
@@ -500,7 +511,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetLibraryAnalyticsStyleUsagesPathParams["file_key"],
           options: GetLibraryAnalyticsStyleUsagesQueryParams,
         ) => {
-          return fetcher<GetLibraryAnalyticsStyleUsagesResponse>(
+          return request<GetLibraryAnalyticsStyleUsagesResponse>(
             `/v1/analytics/libraries/${UrlTransformer.encodePathSegment(fileKey)}/style/usages`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
@@ -509,7 +520,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetLibraryAnalyticsVariableActionsPathParams["file_key"],
           options: GetLibraryAnalyticsVariableActionsQueryParams,
         ) => {
-          return fetcher<GetLibraryAnalyticsVariableActionsResponse>(
+          return request<GetLibraryAnalyticsVariableActionsResponse>(
             `/v1/analytics/libraries/${UrlTransformer.encodePathSegment(fileKey)}/variable/actions`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
@@ -518,7 +529,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           fileKey: GetLibraryAnalyticsVariableUsagesPathParams["file_key"],
           options: GetLibraryAnalyticsVariableUsagesQueryParams,
         ) => {
-          return fetcher<GetLibraryAnalyticsVariableUsagesResponse>(
+          return request<GetLibraryAnalyticsVariableUsagesResponse>(
             `/v1/analytics/libraries/${UrlTransformer.encodePathSegment(fileKey)}/variable/usages`,
             [RequestTransformer.setMethod("GET"), UrlTransformer.appendQuery(options)],
           );
@@ -526,7 +537,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       oembed: {
         getOEmbed: async (options: GetOEmbedQueryParams) => {
-          return fetcher<GetOEmbedResponse>(`/v1/oembed`, [
+          return request<GetOEmbedResponse>(`/v1/oembed`, [
             RequestTransformer.setMethod("GET"),
             UrlTransformer.appendQuery(options),
           ]);
@@ -536,13 +547,13 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
     v2: {
       teams: {
         getTeamFolders: async (teamId: GetTeamFoldersPathParams["team_id"]) => {
-          return fetcher<GetTeamFoldersResponse>(
+          return request<GetTeamFoldersResponse>(
             `/v2/teams/${UrlTransformer.encodePathSegment(teamId)}/folders`,
             [RequestTransformer.setMethod("GET")],
           );
         },
         getTeamWebhooks: async (teamId: GetTeamWebhooksPathParams["team_id"]) => {
-          return fetcher<GetTeamWebhooksResponse>(
+          return request<GetTeamWebhooksResponse>(
             `/v2/teams/${UrlTransformer.encodePathSegment(teamId)}/webhooks`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -550,7 +561,7 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
       },
       folders: {
         getFolderFolders: async (folderId: GetFolderFoldersPathParams["folder_id"]) => {
-          return fetcher<GetFolderFoldersResponse>(
+          return request<GetFolderFoldersResponse>(
             `/v2/folders/${UrlTransformer.encodePathSegment(folderId)}/folders`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -563,13 +574,13 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetFolderFilesResponse>(
+          return request<GetFolderFilesResponse>(
             `/v2/folders/${UrlTransformer.encodePathSegment(folderId)}/files`,
             transformers,
           );
         },
         getFolderMeta: async (folderId: GetFolderMetaPathParams["folder_id"]) => {
-          return fetcher<GetFolderMetaResponse>(
+          return request<GetFolderMetaResponse>(
             `/v2/folders/${UrlTransformer.encodePathSegment(folderId)}/meta`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -581,16 +592,16 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           if (options) {
             transformers.push(UrlTransformer.appendQuery(options));
           }
-          return fetcher<GetWebhooksResponse>(`/v2/webhooks`, transformers);
+          return request<GetWebhooksResponse>(`/v2/webhooks`, transformers);
         },
         postWebhook: async (obj: PostWebhookRequestBody) => {
-          return fetcher<PostWebhookResponse>(`/v2/webhooks`, [
+          return request<PostWebhookResponse>(`/v2/webhooks`, [
             RequestTransformer.setMethod("POST"),
             RequestTransformer.setBody(JSON.stringify(obj)),
           ]);
         },
         getWebhook: async (webhookId: GetWebhookPathParams["webhook_id"]) => {
-          return fetcher<GetWebhookResponse>(
+          return request<GetWebhookResponse>(
             `/v2/webhooks/${UrlTransformer.encodePathSegment(webhookId)}`,
             [RequestTransformer.setMethod("GET")],
           );
@@ -599,19 +610,19 @@ export const figma = (initialTransformers: HttpClient.Transformer[]) => {
           webhookId: PutWebhookPathParams["webhook_id"],
           obj: PutWebhookRequestBody,
         ) => {
-          return fetcher<PutWebhookResponse>(
+          return request<PutWebhookResponse>(
             `/v2/webhooks/${UrlTransformer.encodePathSegment(webhookId)}`,
             [RequestTransformer.setMethod("PUT"), RequestTransformer.setBody(JSON.stringify(obj))],
           );
         },
         deleteWebhook: async (webhookId: DeleteWebhookPathParams["webhook_id"]) => {
-          return fetcher<DeleteWebhookResponse>(
+          return request<DeleteWebhookResponse>(
             `/v2/webhooks/${UrlTransformer.encodePathSegment(webhookId)}`,
             [RequestTransformer.setMethod("DELETE")],
           );
         },
         getWebhookRequests: async (webhookId: GetWebhookRequestsPathParams["webhook_id"]) => {
-          return fetcher<GetWebhookRequestsResponse>(
+          return request<GetWebhookRequestsResponse>(
             `/v2/webhooks/${UrlTransformer.encodePathSegment(webhookId)}/requests`,
             [RequestTransformer.setMethod("GET")],
           );

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import {
   bumpContractVersion,
   planContractVersion,
@@ -70,16 +69,14 @@ void test("rejects an unexpected pnpm transition", () => {
     ["4.0.5", "4.0.5"],
     ["4.0.5", "4.1.0"],
   ] as const) {
-    assert.throws(
-      () =>
-        reconcileContractRelease([{ name: "@zemd/gha", currentVersion, newVersion }], {
-          name: "@zemd/gha",
-          currentVersion: "4.0.5",
-          newVersion: "4.0.6",
-          bump: "patch",
-          intentIds: ["fix"],
-        }),
-      /unexpected @zemd\/gha transition: .*; expected 4\.0\.5 -> 4\.0\.6/,
-    );
+    assert.throws(() => {
+      return reconcileContractRelease([{ name: "@zemd/gha", currentVersion, newVersion }], {
+        name: "@zemd/gha",
+        currentVersion: "4.0.5",
+        newVersion: "4.0.6",
+        bump: "patch",
+        intentIds: ["fix"],
+      });
+    }, /unexpected @zemd\/gha transition: .*; expected 4\.0\.5 -> 4\.0\.6/);
   }
 });

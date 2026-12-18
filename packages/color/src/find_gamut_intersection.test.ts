@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { find_gamut_intersection } from "./find_gamut_intersection.ts";
 
 void describe("find_gamut_intersection", () => {

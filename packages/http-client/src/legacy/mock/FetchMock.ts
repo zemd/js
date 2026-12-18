@@ -1,15 +1,23 @@
 /**
  * Fetch-compatible responses backed by a shared mock endpoint registry.
  *
- * @module mock/FetchMock
+ * @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. `FetchMock` will be removed in the next major release.
+ * @module legacy/mock/FetchMock
  */
 
-import type * as HttpClient from "../HttpClient.ts";
-import type * as Pathname from "./Pathname.ts";
 import * as Registry from "./Registry.ts";
 
-export type { Type as Pathname } from "./Pathname.ts";
-export type { Implementation, Method } from "./Registry.ts";
+import type * as HttpClient from "../../HttpClient.ts";
+import type * as PathnameModule from "./Pathname.ts";
+
+/** @deprecated Match request URLs inside a fetch-compatible stub instead. `FetchMock` will be removed in the next major release. */
+export type Pathname = PathnameModule.Type;
+
+/** @deprecated Read the method inside a fetch-compatible stub instead. `FetchMock` will be removed in the next major release. */
+export type Method = Registry.Method;
+
+/** @deprecated Implement `HttpClient.Type` and pass it to `HttpClient.make` instead. `FetchMock` will be removed in the next major release. */
+export type Implementation = Registry.Implementation;
 
 const registry = Registry.make();
 
@@ -30,15 +38,17 @@ const getUrl = (input: HttpClient.Params[0]): URL => {
  * @returns A promise for the mock response or a 500 response on implementation failure.
  * @throws {TypeError} The returned promise rejects if the input URL cannot be parsed.
  * @throws {Error} The returned promise rejects if no registration matches the request.
+ * @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. `FetchMock` will be removed in the next major release.
  *
  * @example
  * ```ts
- * import { FetchMock, HttpClient, UrlTransformer } from "@zemd/http-client";
+ * import { HttpClient, UrlTransformer } from "@zemd/http-client";
  *
- * FetchMock.register("/users", "GET", () => [{ name: "Ada" }]);
+ * // Replacement: any fetch-compatible function can act as the base client.
+ * const stub: HttpClient.Type = async () => Response.json([{ name: "Ada" }]);
  * const client = HttpClient.make([
- *   UrlTransformer.prependPath("https://example.com"),
- * ], FetchMock.fetch);
+ *   UrlTransformer.baseUrl("https://example.com"),
+ * ], stub);
  * ```
  */
 export const fetch: HttpClient.Type = async (input, options) => {
@@ -83,16 +93,21 @@ export const fetch: HttpClient.Type = async (input, options) => {
  * @param pathname - An exact pathname, origin plus pathname, or regular expression.
  * @param method - The HTTP method to match.
  * @param implementation - A function returning response data or a Response, synchronously or asynchronously.
+ * @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. `FetchMock` will be removed in the next major release.
  */
 export const register = (
-  pathname: Pathname.Type,
+  pathname: PathnameModule.Type,
   method: Registry.Method,
   implementation: Registry.Implementation,
 ): void => {
   Registry.register(registry, pathname, method, implementation);
 };
 
-/** Clears all registrations in the shared mock registry. */
+/**
+ * Clears all registrations in the shared mock registry.
+ *
+ * @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. `FetchMock` will be removed in the next major release.
+ */
 export const clear = (): void => {
   Registry.clear(registry);
 };

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { srgb_to_oklch } from "./srgb_to_oklch.ts";
 
 void describe("srgb_to_oklch", () => {

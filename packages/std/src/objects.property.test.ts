@@ -1,7 +1,6 @@
 import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-
 import { get, merge } from "./objects.ts";
 
 const PROTOTYPES: object[] = [Object.prototype, Array.prototype, Function.prototype];
@@ -182,7 +181,11 @@ void describe("get", () => {
     await fc.assert(
       fc.property(object, hostilePath, (root, dotted) => {
         const value = get(root, dotted);
-        assert.ok(!PROTOTYPES.some((prototype) => Object.is(prototype, value)));
+        assert.ok(
+          !PROTOTYPES.some((prototype) => {
+            return Object.is(prototype, value);
+          }),
+        );
       }),
       { numRuns: 5000 },
     );

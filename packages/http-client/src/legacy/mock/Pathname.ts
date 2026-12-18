@@ -1,7 +1,8 @@
 /**
  * Compilation, identification, and matching of mock endpoint pathnames.
  *
- * @module mock/Pathname
+ * @deprecated Internal to the deprecated `FetchMock` module and removed with it.
+ * @module legacy/mock/Pathname
  */
 
 /** An exact pathname (optionally including an origin), or an explicit regular expression. */

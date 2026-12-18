@@ -13,7 +13,6 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
-
 import {
   BUNDLE_FILENAME,
   checkSynchronizedBundle,
@@ -53,7 +52,9 @@ const git = (cwd: string, args: readonly string[]): Buffer => {
 
 const fixture = (context: TestContext): Fixture => {
   const repository = mkdtempSync(join(tmpdir(), "zemd-gha-sync-"));
-  context.after(() => rmSync(repository, { recursive: true, force: true }));
+  context.after(() => {
+    return rmSync(repository, { recursive: true, force: true });
+  });
   git(repository, ["init", "--quiet"]);
   git(repository, ["config", "user.email", "sync@example.test"]);
   git(repository, ["config", "user.name", "GHA Sync Test"]);
@@ -94,8 +95,12 @@ const messages = (): { io: SyncIo; logs: string[]; errors: string[] } => {
 void test("parses only write mode or --check", () => {
   assert.strictEqual(parseSyncMode([]), "write");
   assert.strictEqual(parseSyncMode(["--check"]), "check");
-  assert.throws(() => parseSyncMode(["--write"]), /Unknown sync argument/);
-  assert.throws(() => parseSyncMode(["--check", "extra"]), /Unknown sync argument/);
+  assert.throws(() => {
+    return parseSyncMode(["--write"]);
+  }, /Unknown sync argument/);
+  assert.throws(() => {
+    return parseSyncMode(["--check", "extra"]);
+  }, /Unknown sync argument/);
 });
 
 void test("sync check succeeds without changing bytes, metadata, or Git status", (context) => {
@@ -127,7 +132,9 @@ void test("sync check reports missing, stale, and unexpected generated files wit
   const missing = fixture(context);
   rmSync(missing.targetBundle);
   const missingStatus = git(missing.repository, ["status", "--porcelain=v1", "-z"]);
-  assert.throws(() => checkSynchronizedBundle(missing.paths), /missing/);
+  assert.throws(() => {
+    return checkSynchronizedBundle(missing.paths);
+  }, /missing/);
   assert.strictEqual(existsSync(missing.targetBundle), false);
   assert.deepStrictEqual(
     git(missing.repository, ["status", "--porcelain=v1", "-z"]),
@@ -137,7 +144,9 @@ void test("sync check reports missing, stale, and unexpected generated files wit
   const unexpected = fixture(context);
   writeFileSync(join(unexpected.paths.targetDirectory, "old-bundle.mjs"), "unexpected\n");
   const unexpectedStatus = git(unexpected.repository, ["status", "--porcelain=v1", "-z"]);
-  assert.throws(() => checkSynchronizedBundle(unexpected.paths), /unexpected generated entries/);
+  assert.throws(() => {
+    return checkSynchronizedBundle(unexpected.paths);
+  }, /unexpected generated entries/);
   assert.ok(existsSync(join(unexpected.paths.targetDirectory, "old-bundle.mjs")));
   assert.deepStrictEqual(
     git(unexpected.repository, ["status", "--porcelain=v1", "-z"]),

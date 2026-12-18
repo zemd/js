@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { commands, usage } from "./index.ts";
 
 void test("exposes every release step the shared workflows need", () => {
@@ -29,7 +28,9 @@ void test("lists every command with its arguments in the usage text", () => {
 void test("rejects a command invoked without its arguments", async () => {
   for (const [name, command] of Object.entries(commands)) {
     await assert.rejects(
-      Promise.resolve().then(() => command.run([])),
+      Promise.resolve().then(() => {
+        return command.run([]);
+      }),
       new RegExp(`usage: ${name}`),
       `${name} must reject an empty argument list`,
     );

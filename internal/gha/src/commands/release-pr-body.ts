@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-
 import { parseAppliedReleases, parseWorkspacePackages } from "../pnpm.ts";
 import { renderReleasePrBody } from "../release-pr-body.ts";
+
 import type { Command } from "./command.ts";
 
 // Renders the body of the automated release pull request from the releases

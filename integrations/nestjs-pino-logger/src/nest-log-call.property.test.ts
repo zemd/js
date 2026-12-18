@@ -2,7 +2,6 @@ import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runInNewContext } from "node:vm";
-
 import { ConsoleLoggerParser, LOG_LEVELS, oracleJsonValue } from "./Logger.test-harness.ts";
 import { parseNestLogCall } from "./nest-log-call.ts";
 

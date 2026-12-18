@@ -1,29 +1,31 @@
 import assert from "node:assert/strict";
 import { test, mock } from "node:test";
-
 import { packageExistsOnRegistry, planNpmPublishing } from "./npm-publishing.ts";
+
 import type { WorkspacePackage } from "./pnpm.ts";
 
-const workspacePackage = (
-  name: string,
-  isPrivate = false,
-  version = "1.0.0",
-): WorkspacePackage => ({
-  name,
-  version,
-  path: `/workspace/${name}`,
-  private: isPrivate,
-});
+const workspacePackage = (name: string, isPrivate = false, version = "1.0.0"): WorkspacePackage => {
+  return {
+    name,
+    version,
+    path: `/workspace/${name}`,
+    private: isPrivate,
+  };
+};
 
 void test("uses staged publishing when every public package exists", async () => {
-  const packageExists = mock.fn(async () => true);
+  const packageExists = mock.fn(async () => {
+    return true;
+  });
 
   assert.deepStrictEqual(
     await planNpmPublishing(
       [workspacePackage("public"), workspacePackage("internal", true)],
       true,
       packageExists,
-      async () => false,
+      async () => {
+        return false;
+      },
     ),
     {
       mode: "staged",
@@ -34,20 +36,26 @@ void test("uses staged publishing when every public package exists", async () =>
     },
   );
   assert.deepStrictEqual(
-    packageExists.mock.calls.map((call) => call.arguments),
+    packageExists.mock.calls.map((call) => {
+      return call.arguments;
+    }),
     [["public"]],
   );
 });
 
 void test("uses direct publishing when any public package needs its first release", async () => {
-  const packageExists = mock.fn(async (name: string) => name !== "@scope/new-package");
+  const packageExists = mock.fn(async (name: string) => {
+    return name !== "@scope/new-package";
+  });
 
   assert.deepStrictEqual(
     await planNpmPublishing(
       [workspacePackage("existing"), workspacePackage("@scope/new-package")],
       true,
       packageExists,
-      async () => false,
+      async () => {
+        return false;
+      },
     ),
     {
       mode: "mixed",
@@ -60,10 +68,14 @@ void test("uses direct publishing when any public package needs its first releas
 });
 
 void test("checks whether regular publishing needs a token when it was requested explicitly", async () => {
-  const packageExists = mock.fn(async () => false);
+  const packageExists = mock.fn(async () => {
+    return false;
+  });
 
   assert.deepStrictEqual(
-    await planNpmPublishing([workspacePackage("public")], false, packageExists, async () => false),
+    await planNpmPublishing([workspacePackage("public")], false, packageExists, async () => {
+      return false;
+    }),
     {
       mode: "direct",
       directPackages: ["public"],
@@ -73,24 +85,30 @@ void test("checks whether regular publishing needs a token when it was requested
     },
   );
   assert.deepStrictEqual(
-    packageExists.mock.calls.map((call) => call.arguments),
+    packageExists.mock.calls.map((call) => {
+      return call.arguments;
+    }),
     [["public"]],
   );
 });
 
 void test("encodes scoped names when checking the registry", async () => {
-  const request = mock.fn(async () => ({
-    ok: true,
-    status: 200,
-    statusText: "OK",
-  }));
+  const request = mock.fn(async () => {
+    return {
+      ok: true,
+      status: 200,
+      statusText: "OK",
+    };
+  });
 
   assert.strictEqual(
     await packageExistsOnRegistry("@scope/package", "https://registry.example.test/npm", request),
     true,
   );
   assert.deepStrictEqual(
-    request.mock.calls.map((call) => call.arguments),
+    request.mock.calls.map((call) => {
+      return call.arguments;
+    }),
     [
       [
         new URL("https://registry.example.test/npm/@scope%2Fpackage"),
@@ -102,29 +120,37 @@ void test("encodes scoped names when checking the registry", async () => {
 
 void test("only treats a registry 404 as a missing package", async () => {
   assert.strictEqual(
-    await packageExistsOnRegistry("new-package", "https://registry.example.test", async () => ({
-      ok: false,
-      status: 404,
-      statusText: "Not Found",
-    })),
+    await packageExistsOnRegistry("new-package", "https://registry.example.test", async () => {
+      return {
+        ok: false,
+        status: 404,
+        statusText: "Not Found",
+      };
+    }),
     false,
   );
 
   await assert.rejects(
-    packageExistsOnRegistry("existing", "https://registry.example.test", async () => ({
-      ok: false,
-      status: 503,
-      statusText: "Unavailable",
-    })),
+    packageExistsOnRegistry("existing", "https://registry.example.test", async () => {
+      return {
+        ok: false,
+        status: 503,
+        statusText: "Unavailable",
+      };
+    }),
     /npm registry lookup for "existing" failed: 503 Unavailable/,
   );
 });
 
 void test("uses direct publishing for existing packages when staging is disabled", async () => {
-  const packageExists = mock.fn(async () => true);
+  const packageExists = mock.fn(async () => {
+    return true;
+  });
 
   assert.deepStrictEqual(
-    await planNpmPublishing([workspacePackage("public")], false, packageExists, async () => false),
+    await planNpmPublishing([workspacePackage("public")], false, packageExists, async () => {
+      return false;
+    }),
     {
       mode: "direct",
       directPackages: ["public"],
@@ -136,8 +162,12 @@ void test("uses direct publishing for existing packages when staging is disabled
 });
 
 void test("never resubmits a tagged version after staged approval is rejected", async () => {
-  const packageExists = mock.fn(async () => true);
-  const releaseTagExists = mock.fn(async (tag: string) => tag === "@scope/package@2.0.0");
+  const packageExists = mock.fn(async () => {
+    return true;
+  });
+  const releaseTagExists = mock.fn(async (tag: string) => {
+    return tag === "@scope/package@2.0.0";
+  });
 
   assert.deepStrictEqual(
     await planNpmPublishing(
@@ -172,7 +202,9 @@ void test("never resubmits a tagged version after staged approval is rejected", 
     },
   );
   assert.deepStrictEqual(
-    packageExists.mock.calls.map((call) => call.arguments),
+    packageExists.mock.calls.map((call) => {
+      return call.arguments;
+    }),
     [["@scope/package"]],
   );
 });

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import {
   read,
   usesReferences,
@@ -24,11 +23,12 @@ void test("workflow filenames distinguish repository callers from shared workflo
 
 void test("workflow examples mirror the reusable-workflow caller filenames", () => {
   const callers = yamlFiles(workflowsDir)
-    .filter(
-      (file) =>
+    .filter((file) => {
+      return (
         file.startsWith("repo-") &&
-        read(workflowsDir, file).includes("uses: ./.github/workflows/shared-"),
-    )
+        read(workflowsDir, file).includes("uses: ./.github/workflows/shared-")
+      );
+    })
     .sort();
 
   assert.deepStrictEqual(workflowExampleFiles().sort(), callers);
@@ -38,7 +38,9 @@ void test("workflow step extraction does not cross whitespace-heavy sibling boun
   const source = [
     "      - name: Stage packages on npm",
     "        if: inputs.staged-publishing",
-    ...Array.from({ length: 10_000 }, () => "        "),
+    ...Array.from({ length: 10_000 }, () => {
+      return "        ";
+    }),
     "      - name: Later step",
     "        run: pnpm stage publish -r --report-summary",
   ].join("\n");
@@ -52,7 +54,9 @@ void test("every action and workflow reference is pinned to a full commit SHA", 
   for (const file of yamlFiles(workflowsDir)) {
     for (const { reference, comment } of usesReferences(read(workflowsDir, file))) {
       // Same-repository calls resolve to the caller's own commit.
-      if (reference.startsWith("./")) continue;
+      if (reference.startsWith("./")) {
+        continue;
+      }
 
       assert.match(
         reference,
@@ -86,7 +90,9 @@ void test("every runner job starts Harden Runner in audit mode", () => {
 });
 
 void test("shared workflows are callable and self-contained", () => {
-  const shared = yamlFiles(workflowsDir).filter((file) => file.startsWith("shared-"));
+  const shared = yamlFiles(workflowsDir).filter((file) => {
+    return file.startsWith("shared-");
+  });
   assert.ok(shared.length > 0);
 
   for (const file of shared) {
@@ -140,18 +146,20 @@ void test("every runner job has a bounded timeout", () => {
     const lines = read(workflowsDir, file).split("\n");
 
     for (const [lineIndex, line] of lines.entries()) {
-      if (!/^ {4}runs-on:/.test(line)) continue;
+      if (!/^ {4}runs-on:/.test(line)) {
+        continue;
+      }
 
       const precedingLines = lines.slice(0, lineIndex).reverse();
-      const jobOffset = precedingLines.findIndex((candidate) =>
-        /^ {2}[A-Za-z_][A-Za-z0-9_-]*:$/.test(candidate),
-      );
+      const jobOffset = precedingLines.findIndex((candidate) => {
+        return /^ {2}[A-Za-z_][A-Za-z0-9_-]*:$/.test(candidate);
+      });
       assert.ok(jobOffset >= 0, `${file}:${lineIndex + 1} must belong to a job`);
 
       const jobStart = lineIndex - jobOffset - 1;
-      const nextJobOffset = lines
-        .slice(jobStart + 1)
-        .findIndex((candidate) => /^ {2}[A-Za-z_][A-Za-z0-9_-]*:$/.test(candidate));
+      const nextJobOffset = lines.slice(jobStart + 1).findIndex((candidate) => {
+        return /^ {2}[A-Za-z_][A-Za-z0-9_-]*:$/.test(candidate);
+      });
       const jobEnd = nextJobOffset < 0 ? lines.length : jobStart + 1 + nextJobOffset;
       const job = lines.slice(jobStart, jobEnd).join("\n");
       const jobName = lines[jobStart]?.trim().replace(/:$/, "") ?? "unknown";

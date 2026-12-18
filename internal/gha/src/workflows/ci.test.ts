@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-
 import {
   examplesDir,
   read,
@@ -15,9 +14,11 @@ import {
 
 void test("every native unit-test package exposes the fixed test-coverage script", () => {
   const manifests = [`${root}packages/`, `${root}http-clients/`, `${root}internal/`].flatMap(
-    (directory) =>
-      readdirSync(directory, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
+    (directory) => {
+      return readdirSync(directory, { withFileTypes: true })
+        .filter((entry) => {
+          return entry.isDirectory();
+        })
         .map((entry) => {
           const path = `${directory}${entry.name}/package.json`;
           return {
@@ -27,9 +28,12 @@ void test("every native unit-test package exposes the fixed test-coverage script
               scripts?: Record<string, string>;
             },
           };
-        }),
+        });
+    },
   );
-  const tested = manifests.filter(({ manifest }) => manifest.scripts?.["test"]?.includes("--test"));
+  const tested = manifests.filter(({ manifest }) => {
+    return manifest.scripts?.["test"]?.includes("--test");
+  });
   assert.ok(tested.length > 0);
 
   for (const { path, manifest } of tested) {
@@ -78,9 +82,9 @@ void test("shared workflows use fixed package script names", () => {
     scripts: Record<string, string>;
   };
 
-  for (const file of yamlFiles(workflowsDir).filter((candidate) =>
-    candidate.startsWith("shared-"),
-  )) {
+  for (const file of yamlFiles(workflowsDir).filter((candidate) => {
+    return candidate.startsWith("shared-");
+  })) {
     const workflow = read(workflowsDir, file);
     assert.doesNotMatch(workflow, /^ {6}[a-z0-9-]+-script:$/m);
     assert.doesNotMatch(workflow, /\binputs\.[a-z0-9-]+-script\b/);

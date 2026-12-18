@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
-
 import {
   createLogger,
   logger,

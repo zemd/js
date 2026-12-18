@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { compileFormat } from "./format.ts";
 
 void test("renders literals, arguments, messages, and structured fields", () => {
@@ -14,7 +13,9 @@ void test("renders literals, arguments, messages, and structured fields", () => 
         calls += 1;
         return context.method;
       },
-      date: (_context, info, argument) => `${info.stage}/${argument}`,
+      date: (_context, info, argument) => {
+        return `${info.stage}/${argument}`;
+      },
     },
     { method: "GET" },
     { stage: "after" },
@@ -33,7 +34,15 @@ void test("treats JavaScript-looking format text as inert literals", () => {
   const marker = "__logtown_format_canary__";
   delete (globalThis as Record<string, unknown>)[marker];
   const source = "${globalThis." + marker + " = true} ` literal :method";
-  const result = compileFormat<object, object>(source)({ method: () => "GET" }, {}, {});
+  const result = compileFormat<object, object>(source)(
+    {
+      method: () => {
+        return "GET";
+      },
+    },
+    {},
+    {},
+  );
 
   assert.strictEqual((globalThis as Record<string, unknown>)[marker], undefined);
   assert.strictEqual(result.message, `${source.slice(0, -":method".length)}GET`);
@@ -41,8 +50,12 @@ void test("treats JavaScript-looking format text as inert literals", () => {
 
 void test("creates hostile token names as safe own properties", () => {
   const transformers = Object.create(null) as Record<string, () => string>;
-  transformers["__proto__"] = () => "prototype value";
-  transformers["constructor"] = () => "constructor value";
+  transformers["__proto__"] = () => {
+    return "prototype value";
+  };
+  transformers["constructor"] = () => {
+    return "constructor value";
+  };
   const result = compileFormat<object, object>(":__proto__ :constructor")(transformers, {}, {});
 
   assert.strictEqual(Object.getPrototypeOf(result), Object.prototype);

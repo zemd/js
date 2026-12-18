@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-
 import { parseWorkspacePackages } from "../pnpm.ts";
 import { createReleasePrArtifact } from "../release-pr-artifact.ts";
+
 import type { GitRunner } from "../signed-commit.ts";
 import type { Command } from "./command.ts";
 
@@ -17,13 +17,16 @@ export const releasePrArtifact: Command = {
     }
 
     const workspace = parseWorkspacePackages(readFileSync(workspacePath, "utf8"));
-    const git: GitRunner = (args) =>
-      execFileSync("git", [...args], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+    const git: GitRunner = (args) => {
+      return execFileSync("git", [...args], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+    };
     createReleasePrArtifact({
       artifactDirectory,
       git,
       prBodyPath,
-      workspacePaths: workspace.map(({ path }) => path),
+      workspacePaths: workspace.map(({ path }) => {
+        return path;
+      }),
     });
   },
 };

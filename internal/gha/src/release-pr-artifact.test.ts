@@ -11,7 +11,6 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-
 import { createReleasePrArtifact, readReleasePrArtifact } from "./release-pr-artifact.ts";
 
 const fixture = <T>(
@@ -36,7 +35,9 @@ void test("round-trips a bounded release pull-request artifact", () => {
   fixture(({ artifact, body, root, workspace }) => {
     createReleasePrArtifact({
       artifactDirectory: artifact,
-      git: () => " M packages/a/package.json\0",
+      git: () => {
+        return " M packages/a/package.json\0";
+      },
       prBodyPath: body,
       root,
       workspacePaths: [workspace],
@@ -52,7 +53,9 @@ void test("rejects extra files in a credentialed release artifact", () => {
   fixture(({ artifact, body, root, workspace }) => {
     createReleasePrArtifact({
       artifactDirectory: artifact,
-      git: () => " M packages/a/package.json\0",
+      git: () => {
+        return " M packages/a/package.json\0";
+      },
       prBodyPath: body,
       root,
       workspacePaths: [workspace],
@@ -71,7 +74,9 @@ void test("rejects a symbolic-link pull-request body", () => {
     assert.throws(() => {
       createReleasePrArtifact({
         artifactDirectory: artifact,
-        git: () => " M packages/a/package.json\0",
+        git: () => {
+          return " M packages/a/package.json\0";
+        },
         prBodyPath: body,
         root,
         workspacePaths: [workspace],
@@ -91,7 +96,9 @@ void test("rejects a pull-request body that traverses a symbolic-link directory"
     assert.throws(() => {
       createReleasePrArtifact({
         artifactDirectory: artifact,
-        git: () => " M packages/a/package.json\0",
+        git: () => {
+          return " M packages/a/package.json\0";
+        },
         prBodyPath: join(bodyDirectoryLink, "pr-body.md"),
         root,
         workspacePaths: [workspace],

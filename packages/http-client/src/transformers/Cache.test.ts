@@ -30,7 +30,9 @@ void describe("Cache.make", () => {
   });
 
   void it("keeps separately created caches isolated and returns independently readable responses", async (context) => {
-    const fetch = context.mock.fn(async () => new Response("cached"));
+    const fetch = context.mock.fn(async () => {
+      return new Response("cached");
+    });
     const first = HttpClient.make([Cache.make()], fetch);
     const second = HttpClient.make([Cache.make()], fetch);
     const original = await first("https://example.com");
@@ -50,7 +52,9 @@ void describe("Cache.make", () => {
 
   void it("expires entries at maxAge without extending their lifetime on a hit", async (context) => {
     context.mock.timers.enable({ apis: ["Date"], now: 1000 });
-    const fetch = context.mock.fn(async () => new Response("cached"));
+    const fetch = context.mock.fn(async () => {
+      return new Response("cached");
+    });
     const client = HttpClient.make([Cache.make(100)], fetch);
 
     await client("https://example.com");
@@ -65,7 +69,9 @@ void describe("Cache.make", () => {
   });
 
   void it("refreshes eviction order when an entry is read", async (context) => {
-    const fetch = context.mock.fn(async (..._params: HttpClient.Params) => new Response("cached"));
+    const fetch = context.mock.fn(async (..._params: HttpClient.Params) => {
+      return new Response("cached");
+    });
     const client = HttpClient.make([Cache.make(60_000, 2)], fetch);
 
     for (const path of ["/a", "/b", "/a", "/c", "/a", "/b"]) {
@@ -73,7 +79,9 @@ void describe("Cache.make", () => {
     }
 
     assert.deepStrictEqual(
-      fetch.mock.calls.map(({ arguments: [url] }) => url),
+      fetch.mock.calls.map(({ arguments: [url] }) => {
+        return url;
+      }),
       [
         "https://example.com/a",
         "https://example.com/b",
@@ -90,7 +98,9 @@ void describe("Cache.make", () => {
     [1000, -1],
   ] as const) {
     void it(`bypasses caching with maxAge=${maxAge} and maxEntries=${maxEntries}`, async (context) => {
-      const fetch = context.mock.fn(async () => new Response("uncached"));
+      const fetch = context.mock.fn(async () => {
+        return new Response("uncached");
+      });
       const client = HttpClient.make([Cache.make(maxAge, maxEntries)], fetch);
 
       await client("https://example.com");
@@ -101,9 +111,9 @@ void describe("Cache.make", () => {
   }
 
   void it("does not store responses with a wildcard Vary directive", async (context) => {
-    const fetch = context.mock.fn(
-      async () => new Response("varies", { headers: { Vary: "Accept, *" } }),
-    );
+    const fetch = context.mock.fn(async () => {
+      return new Response("varies", { headers: { Vary: "Accept, *" } });
+    });
     const client = HttpClient.make([Cache.make()], fetch);
 
     assert.strictEqual(await (await client("https://example.com")).text(), "varies");
@@ -119,7 +129,9 @@ void describe("Cache.make", () => {
     ["referrerPolicy", { referrerPolicy: "origin" }],
   ] as const satisfies ReadonlyArray<readonly [string, RequestInit]>) {
     void it(`distinguishes Request ${field} and honors init overrides in cache keys`, async (context) => {
-      const fetch = context.mock.fn(async () => new Response("cached"));
+      const fetch = context.mock.fn(async () => {
+        return new Response("cached");
+      });
       const client = HttpClient.make([Cache.make()], fetch);
       const original = new Request("https://example.com");
       const changed = new Request("https://example.com", options);

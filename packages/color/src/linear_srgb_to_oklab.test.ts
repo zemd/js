@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { linear_srgb_to_oklab } from "./linear_srgb_to_oklab.ts";
 
 void describe("linear_srgb_to_oklab", () => {

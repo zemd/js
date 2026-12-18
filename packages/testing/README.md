@@ -15,8 +15,8 @@ npm install --save-dev @zemd/testing
 `getRejection` guarantees that a promise rejected and returns its reason for detailed assertions:
 
 ```ts
-import assert from "node:assert/strict";
 import { getRejection } from "@zemd/testing";
+import assert from "node:assert/strict";
 
 const error = await getRejection(request());
 assert.ok(error instanceof Error);
@@ -28,9 +28,9 @@ assert.deepStrictEqual(error.cause, { status: 503 });
 Repeated calls to native `mockImplementationOnce()` target the same next call unless an invocation index is provided. `mockImplementationSequence` assigns consecutive implementations after any calls already recorded:
 
 ```ts
+import { mockImplementationSequence } from "@zemd/testing";
 import assert from "node:assert/strict";
 import { mock } from "node:test";
-import { mockImplementationSequence } from "@zemd/testing";
 
 const request = mock.fn(async () => "default");
 mockImplementationSequence(request, [async () => "first", async () => "second"]);
@@ -45,8 +45,8 @@ assert.strictEqual(await request(), "default");
 `stubEnvironment` applies a group of environment changes and registers idempotent restoration with `context.after()`. Multiple calls restore in LIFO order, including keys that did not exist before the test. Calling an older restore function manually first unwinds newer stubs registered on the same context, preserving that order.
 
 ```ts
-import { test } from "node:test";
 import { stubEnvironment } from "@zemd/testing";
+import { test } from "node:test";
 
 test("uses a temporary endpoint", (context) => {
   stubEnvironment(context, { API_URL: "https://example.test" });

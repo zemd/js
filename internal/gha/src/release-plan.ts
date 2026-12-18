@@ -1,9 +1,9 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-
 import { isPublicWorkspacePackage } from "./pnpm.ts";
-import type { WorkspacePackage } from "./pnpm.ts";
 import { isReleaseVersion, isSemVer } from "./semver.ts";
+
+import type { WorkspacePackage } from "./pnpm.ts";
 
 const MAX_ARTIFACT_BYTES = 1024 * 1024;
 const MAX_PACKAGES = 100;
@@ -38,7 +38,9 @@ const exactKeys = (
 
 const stringField = (value: Record<string, unknown>, key: string, context: string): string => {
   const field = value[key];
-  if (typeof field !== "string") throw new Error(`${context}.${key}: expected a string`);
+  if (typeof field !== "string") {
+    throw new Error(`${context}.${key}: expected a string`);
+  }
   return field;
 };
 
@@ -76,14 +78,19 @@ const validatePlan = (plan: ReleasePlanArtifact): ReleasePlanArtifact => {
 export const createReleasePlan = (
   workspace: readonly WorkspacePackage[],
   contractVersion = "",
-): ReleasePlanArtifact =>
-  validatePlan({
+): ReleasePlanArtifact => {
+  return validatePlan({
     contractVersion,
     packages: workspace
       .filter(isPublicWorkspacePackage)
-      .map(({ name, version }) => ({ name, version }))
-      .sort((left, right) => left.name.localeCompare(right.name)),
+      .map(({ name, version }) => {
+        return { name, version };
+      })
+      .sort((left, right) => {
+        return left.name.localeCompare(right.name);
+      }),
   });
+};
 
 export const parseReleasePlan = (source: string): ReleasePlanArtifact => {
   if (Buffer.byteLength(source) > MAX_ARTIFACT_BYTES) {
@@ -162,5 +169,8 @@ export const validateReleasePlanArtifact = (directoryPath: string): ReleasePlanA
   return parseReleasePlan(readFileSync(planPath, "utf8"));
 };
 
-export const releasePlanWorkspace = (plan: ReleasePlanArtifact): readonly WorkspacePackage[] =>
-  plan.packages.map(({ name, version }) => ({ name, version, path: ".", private: false }));
+export const releasePlanWorkspace = (plan: ReleasePlanArtifact): readonly WorkspacePackage[] => {
+  return plan.packages.map(({ name, version }) => {
+    return { name, version, path: ".", private: false };
+  });
+};

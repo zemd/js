@@ -1,9 +1,9 @@
-import * as fc from "fast-check";
-import type { Logger as PinoLogger } from "pino";
 import { ConsoleLogger, type LogLevel } from "@nestjs/common";
-
 import { Logger, type NestLogLevel } from "@zemd/nestjs-pino-logger";
+import * as fc from "fast-check";
+
 import type { ParsedNestLogCall } from "./nest-log-call.ts";
+import type { Logger as PinoLogger } from "pino";
 
 export type PinoLogLevel = "debug" | "error" | "fatal" | "info" | "trace" | "warn";
 

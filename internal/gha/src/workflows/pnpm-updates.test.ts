@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-
 import {
   examplesDir,
   read,
@@ -17,19 +16,29 @@ const PACKAGE_JSON = Buffer.from(JSON.stringify({ name: "example", private: true
 
 const workflowJavaScript = (step: string): string => {
   const lines = step.split("\n");
-  const marker = lines.findIndex((line) => line.trim() === "script: |");
-  if (marker < 0) throw new Error("Workflow step does not contain an inline script");
+  const marker = lines.findIndex((line) => {
+    return line.trim() === "script: |";
+  });
+  if (marker < 0) {
+    throw new Error("Workflow step does not contain an inline script");
+  }
 
   const markerLine = lines[marker];
-  if (markerLine === undefined) throw new Error("Workflow script marker is missing");
+  if (markerLine === undefined) {
+    throw new Error("Workflow script marker is missing");
+  }
   const indentation = markerLine.length - markerLine.trimStart().length + 2;
   const prefix = " ".repeat(indentation);
 
   return lines
     .slice(marker + 1)
     .map((line) => {
-      if (line.length === 0) return "";
-      if (!line.startsWith(prefix)) throw new Error("Workflow script indentation is invalid");
+      if (line.length === 0) {
+        return "";
+      }
+      if (!line.startsWith(prefix)) {
+        throw new Error("Workflow script indentation is invalid");
+      }
       return line.slice(indentation);
     })
     .join("\n");
@@ -46,7 +55,9 @@ const runWorkflowJavaScript = async (
   await result;
 };
 
-const normalized = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
+const normalized = (value: unknown): unknown => {
+  return JSON.parse(JSON.stringify(value));
+};
 
 void test("the weekly caller keeps Corepack away from the Branchkeeper credential", () => {
   const source = read(workflowsDir, WORKFLOW);
@@ -121,11 +132,19 @@ const runPullRequest = async (
       repo: { owner: "zemd", repo: "js" },
       sha: BASE_SHA,
     },
-    core: { notice: () => undefined },
+    core: {
+      notice: () => {
+        return undefined;
+      },
+    },
     process: { env: { UPDATE_FILE: "/tmp/pnpm-update/package.json" } },
     require: (specifier: string) => {
       assert.strictEqual(specifier, "node:fs");
-      return { readFileSync: () => PACKAGE_JSON };
+      return {
+        readFileSync: () => {
+          return PACKAGE_JSON;
+        },
+      };
     },
     github: {
       graphql: (_mutation: string, variables: { input: unknown }) => {
@@ -138,10 +157,11 @@ const runPullRequest = async (
             createdRef = input;
             return Promise.resolve({ data: {} });
           },
-          getRef: () =>
-            scenario.branchExists === true
+          getRef: () => {
+            return scenario.branchExists === true
               ? Promise.resolve({ data: { object: { sha: "c".repeat(40) } } })
-              : Promise.reject(Object.assign(new Error("not found"), { status: 404 })),
+              : Promise.reject(Object.assign(new Error("not found"), { status: 404 }));
+          },
           updateRef: (input: unknown) => {
             updatedRef = input;
             return Promise.resolve({ data: {} });

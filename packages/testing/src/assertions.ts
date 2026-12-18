@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+
 import type { Mock } from "node:test";
 
 type MockableFunction = (...arguments_: never[]) => unknown;

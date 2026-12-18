@@ -1,11 +1,13 @@
 /**
  * Mutable storage and lookup of mock endpoint registrations.
  *
- * @module mock/Registry
+ * @deprecated Internal to the deprecated `FetchMock` module and removed with it.
+ * @module legacy/mock/Registry
  */
 
-import type * as HttpClient from "../HttpClient.ts";
 import * as Pathname from "./Pathname.ts";
+
+import type * as HttpClient from "../../HttpClient.ts";
 
 /** HTTP methods supported by mock endpoint registrations. */
 export type Method = "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "OPTIONS" | "HEAD" | "QUERY";
@@ -33,7 +35,9 @@ export type Type = Array<Registration>;
  *
  * @returns A new registry with no shared registrations.
  */
-export const make = (): Type => [];
+export const make = (): Type => {
+  return [];
+};
 
 /**
  * Adds or replaces a registration, mutating the registry in place.

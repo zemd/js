@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { find_max_chroma } from "./find_max_chroma.ts";
 
 void describe("find_max_chroma", () => {

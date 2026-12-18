@@ -4,6 +4,8 @@
  * @module transformers/Cache
  */
 
+import * as RequestParams from "../internal/RequestParams.ts";
+
 import type * as HttpClient from "../HttpClient.ts";
 
 interface Entry {
@@ -11,21 +13,11 @@ interface Entry {
   readonly timestamp: number;
 }
 
-const getRequestUrl = (input: string | URL | Request): string => {
-  return input instanceof Request ? input.url : input.toString();
-};
-
-const getRequestMethod = (input: string | URL | Request, init?: RequestInit): string => {
-  return (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-};
-
-const getCacheKey = (input: string | URL | Request, init?: RequestInit): string => {
+const getCacheKey = ([input, init]: HttpClient.Params): string => {
   const request = input instanceof Request ? input : undefined;
-  const headers = new Headers(init?.headers ?? request?.headers);
-
   return JSON.stringify([
-    getRequestUrl(input),
-    Array.from(headers.entries()),
+    RequestParams.url(input),
+    Array.from(RequestParams.headers(input, init).entries()),
     init?.credentials ?? request?.credentials,
     init?.mode ?? request?.mode,
     init?.referrer ?? request?.referrer,
@@ -82,15 +74,20 @@ const isCacheableResponse = (response: Response): boolean => {
  * ```
  */
 export const make = (maxAge: number = 60_000, maxEntries: number = 100): HttpClient.Transformer => {
+  if (maxAge <= 0 || maxEntries <= 0) {
+    return async (fetchFn, ...params) => {
+      return fetchFn(...params);
+    };
+  }
   const cacheStore = new Map<string, Entry>();
 
-  return async (fetchFn: HttpClient.Type, ...params: HttpClient.Params) => {
+  return async (fetchFn, ...params) => {
     const [input, init] = params;
-    if (getRequestMethod(input, init) !== "GET" || maxAge <= 0 || maxEntries <= 0) {
+    if (RequestParams.method(input, init).toUpperCase() !== "GET") {
       return fetchFn(...params);
     }
 
-    const cacheKey = getCacheKey(input, init);
+    const cacheKey = getCacheKey(params);
     const cached = cacheStore.get(cacheKey);
 
     if (cached && Date.now() - cached.timestamp < maxAge) {

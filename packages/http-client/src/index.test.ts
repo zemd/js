@@ -4,9 +4,9 @@
  * @module index.test
  */
 
+import { advanceTimersByTime, mockImplementationSequence } from "@zemd/testing";
 import assert from "node:assert/strict";
 import { beforeEach, describe, it, type Mock } from "node:test";
-import { advanceTimersByTime, mockImplementationSequence } from "@zemd/testing";
 import {
   compose,
   method,
@@ -20,7 +20,8 @@ import {
   cache,
   createEndpoint,
 } from "./index.ts";
-import type { TFetchTransformer } from "./type.ts";
+
+import type { TFetchTransformer } from "./legacy/type.ts";
 
 void describe("HTTP Client", () => {
   let mockFetch: Mock<typeof fetch>;
@@ -244,7 +245,13 @@ void describe("HTTP Client", () => {
         "a\nb",
         "\u0085",
       ]) {
-        assert.throws(() => pathSegment(value), TypeError, JSON.stringify(value));
+        assert.throws(
+          () => {
+            return pathSegment(value);
+          },
+          TypeError,
+          JSON.stringify(value),
+        );
       }
     });
   });
@@ -282,7 +289,9 @@ void describe("HTTP Client", () => {
         async () => {
           throw new TypeError("Network error");
         },
-        async () => new Response(),
+        async () => {
+          return new Response();
+        },
       ]);
 
       const withRetry = compose([retry(3, 0)]);
@@ -310,7 +319,9 @@ void describe("HTTP Client", () => {
         async () => {
           throw new TypeError("Network error");
         },
-        async () => new Response(),
+        async () => {
+          return new Response();
+        },
       ]);
 
       const withRetry = compose([
@@ -330,8 +341,12 @@ void describe("HTTP Client", () => {
 
     void it("should retry 5xx responses by default", async () => {
       mockImplementationSequence(mockFetch, [
-        async () => new Response("Unavailable", { status: 503 }),
-        async () => new Response("Available", { status: 200 }),
+        async () => {
+          return new Response("Unavailable", { status: 503 });
+        },
+        async () => {
+          return new Response("Available", { status: 200 });
+        },
       ]);
 
       const withRetry = compose([retry(1, 0)]);
@@ -344,8 +359,12 @@ void describe("HTTP Client", () => {
 
     void it("should bypass cached failures while retrying", async () => {
       mockImplementationSequence(mockFetch, [
-        async () => new Response("Unavailable", { status: 503 }),
-        async () => new Response("Available", { status: 200 }),
+        async () => {
+          return new Response("Unavailable", { status: 503 });
+        },
+        async () => {
+          return new Response("Available", { status: 200 });
+        },
       ]);
 
       const withRetryAndCache = compose([retry(1, 0), cache(1000)]);
@@ -357,7 +376,9 @@ void describe("HTTP Client", () => {
 
     void it("should not retry 4xx responses or parsing errors by default", async () => {
       mockImplementationSequence(mockFetch, [
-        async () => new Response("Not Found", { status: 404 }),
+        async () => {
+          return new Response("Not Found", { status: 404 });
+        },
       ]);
       const withRetry = compose([retry(2, 0)]);
 
@@ -383,7 +404,9 @@ void describe("HTTP Client", () => {
         async () => {
           throw new SyntaxError("Unexpected token");
         },
-        async () => new Response(),
+        async () => {
+          return new Response();
+        },
       ]);
 
       const withRetry = compose([retry(1, 0, 1, shouldRetry)]);
@@ -391,9 +414,9 @@ void describe("HTTP Client", () => {
 
       assert.strictEqual(mockFetch.mock.callCount(), 2);
       assert.ok(
-        shouldRetry.mock.calls.some(
-          ({ arguments: [error, attempt] }) => error instanceof SyntaxError && attempt === 1,
-        ),
+        shouldRetry.mock.calls.some(({ arguments: [error, attempt] }) => {
+          return error instanceof SyntaxError && attempt === 1;
+        }),
       );
     });
   });

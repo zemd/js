@@ -1,6 +1,7 @@
 import { changelogEntry } from "./changelog.ts";
-import type { AppliedRelease, WorkspacePackage } from "./pnpm.ts";
 import { bumpType } from "./semver.ts";
+
+import type { AppliedRelease, WorkspacePackage } from "./pnpm.ts";
 
 type ReleaseKind = "major" | "minor" | "patch" | "prerelease" | "new";
 
@@ -25,7 +26,11 @@ const prepare = (
   applied: readonly AppliedRelease[],
   workspace: readonly WorkspacePackage[],
 ): readonly PreparedRelease[] => {
-  const packages = new Map(workspace.map((entry) => [entry.name, entry]));
+  const packages = new Map(
+    workspace.map((entry) => {
+      return [entry.name, entry];
+    }),
+  );
 
   return applied
     .map((release): PreparedRelease => {
@@ -43,7 +48,9 @@ const prepare = (
         internal: entry.private,
       };
     })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => {
+      return a.name.localeCompare(b.name);
+    });
 };
 
 const changelogDetails = (out: string[], release: PreparedRelease): void => {
@@ -67,8 +74,12 @@ export const renderReleasePrBody = (
   workspace: readonly WorkspacePackage[],
 ): string => {
   const prepared = prepare(applied, workspace);
-  const releases = prepared.filter((release) => !release.internal);
-  const internal = prepared.filter((release) => release.internal);
+  const releases = prepared.filter((release) => {
+    return !release.internal;
+  });
+  const internal = prepared.filter((release) => {
+    return release.internal;
+  });
 
   const out: string[] = [];
 

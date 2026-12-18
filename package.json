@@ -8,6 +8,7 @@
     "email": "oss@zemd.dev",
     "url": "https://zemd.dev"
   },
+  "type": "module",
   "scripts": {
     "test-bench": "turbo run test-bench --filter=@zemd/color --filter=@zemd/nestjs-pino-logger --filter=@zemd/std-modules",
     "build": "turbo run build",

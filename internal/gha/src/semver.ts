@@ -10,10 +10,13 @@ export type BumpType = "major" | "minor" | "patch" | "prerelease";
 const SEMVER =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$(?![\s\S])/;
 
-export const isSemVer = (version: string): boolean => SEMVER.test(version);
+export const isSemVer = (version: string): boolean => {
+  return SEMVER.test(version);
+};
 
-export const isReleaseVersion = (version: string): boolean =>
-  isSemVer(version) && !version.includes("-") && !version.includes("+");
+export const isReleaseVersion = (version: string): boolean => {
+  return isSemVer(version) && !version.includes("-") && !version.includes("+");
+};
 
 export const parseVersion = (version: string): SemVer => {
   const [core = "", ...prerelease] = version.split("-");
@@ -24,8 +27,14 @@ export const parseVersion = (version: string): SemVer => {
 export const bumpType = (from: string, to: string): BumpType => {
   const a = parseVersion(from);
   const b = parseVersion(to);
-  if (b.prerelease || a.prerelease) return "prerelease";
-  if (b.major !== a.major) return "major";
-  if (b.minor !== a.minor) return "minor";
+  if (b.prerelease || a.prerelease) {
+    return "prerelease";
+  }
+  if (b.major !== a.major) {
+    return "major";
+  }
+  if (b.minor !== a.minor) {
+    return "minor";
+  }
   return "patch";
 };

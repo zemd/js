@@ -1,7 +1,7 @@
+import { buildPinoMessage, formatLogMessage, PinoMessageSymbol } from "@zemd/nestjs-pino-logger";
 import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import {
   ConsoleLoggerParser,
   createLoggerHarness,
@@ -9,7 +9,6 @@ import {
   PINO_LEVEL_BY_NEST_LEVEL,
   writeLog,
 } from "./Logger.test-harness.ts";
-import { buildPinoMessage, formatLogMessage, PinoMessageSymbol } from "@zemd/nestjs-pino-logger";
 
 const logLevel = fc.constantFrom("debug", "log", "verbose", "warn");
 const logParameter = fc.oneof(oracleJsonValue(), fc.constant(undefined));

@@ -1,12 +1,14 @@
+import { HttpClient, HttpError, Retry } from "@zemd/http-client";
 import assert from "node:assert/strict";
 import { describe, it, type TestContext } from "node:test";
-import { HttpClient } from "@zemd/http-client";
-
 import { figma } from "./api.ts";
 import { figmaToken } from "./utils.ts";
 
-const fetchMock = (context: TestContext) =>
-  context.mock.method(globalThis, "fetch", async () => Response.json({}));
+const fetchMock = (context: TestContext) => {
+  return context.mock.method(globalThis, "fetch", async () => {
+    return Response.json({});
+  });
+};
 
 void describe("Figma client request boundaries", () => {
   void it("encodes a valid file key and attaches the token only to the Figma origin", async (context) => {
@@ -19,6 +21,14 @@ void describe("Figma client request boundaries", () => {
       "content-type": "application/json",
       "x-figma-token": "FIGMA_CANARY",
     });
+  });
+
+  void it("replaces an existing Figma token instead of combining them", async (context) => {
+    const mockFetch = fetchMock(context);
+    await figma([figmaToken("FIGMA_OLD"), figmaToken("FIGMA_NEW")]).v1.files.getFile("key");
+
+    const [, init] = mockFetch.mock.calls[0]?.arguments ?? [];
+    assert.strictEqual(new Headers(init?.headers).get("x-figma-token"), "FIGMA_NEW");
   });
 
   void it("rejects hostile path identifiers before fetch", async (context) => {
@@ -34,8 +44,25 @@ void describe("Figma client request boundaries", () => {
     const mockFetch = fetchMock(context);
     await assert.rejects(
       HttpClient.make([figmaToken("FIGMA_CANARY")], mockFetch)("https://attacker.example/resource"),
-      /Refusing to send a Figma token/,
+      (error: unknown) => {
+        return (
+          HttpError.is(error, "invalidRequest") &&
+          /Refusing to send a Figma token/.test(error.message)
+        );
+      },
     );
+    assert.strictEqual(mockFetch.mock.callCount(), 0);
+  });
+
+  void it("does not retry a refused Figma token", async (context) => {
+    const mockFetch = fetchMock(context);
+    const client = HttpClient.make(
+      [Retry.make({ delay: 0 }), figmaToken("FIGMA_CANARY")],
+      mockFetch,
+    );
+    await assert.rejects(client("https://attacker.example/resource"), (error: unknown) => {
+      return HttpError.is(error, "invalidRequest") && error.cause.attempts === 1;
+    });
     assert.strictEqual(mockFetch.mock.callCount(), 0);
   });
 });

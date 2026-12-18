@@ -8,19 +8,28 @@ export const scriptsDir: string = `${root}.github/scripts/`;
 
 export const BUNDLE: string = "gha.mjs";
 
-export const yamlFiles = (directory: string): string[] =>
-  readdirSync(directory).filter((file) => file.endsWith(".yml") || file.endsWith(".yaml"));
+export const yamlFiles = (directory: string): string[] => {
+  return readdirSync(directory).filter((file) => {
+    return file.endsWith(".yml") || file.endsWith(".yaml");
+  });
+};
 
-export const workflowExampleFiles = (): string[] =>
-  yamlFiles(examplesDir).filter((file) => file !== "dependabot.yml");
+export const workflowExampleFiles = (): string[] => {
+  return yamlFiles(examplesDir).filter((file) => {
+    return file !== "dependabot.yml";
+  });
+};
 
-export const read = (directory: string, file: string): string =>
-  readFileSync(directory + file, "utf8");
+export const read = (directory: string, file: string): string => {
+  return readFileSync(directory + file, "utf8");
+};
 
 export const dependabotUpdater = (source: string, ecosystem: string): string => {
   const marker = `  - package-ecosystem: "${ecosystem}"`;
   const start = source.indexOf(marker);
-  if (start < 0) throw new Error(`Dependabot does not configure ${ecosystem}`);
+  if (start < 0) {
+    throw new Error(`Dependabot does not configure ${ecosystem}`);
+  }
 
   const end = source.indexOf("\n  - package-ecosystem:", start + marker.length);
   return source.slice(start, end < 0 ? source.length : end);
@@ -36,46 +45,67 @@ export const yamlStringList = (source: string, key: string, indentation: number)
   return (match?.[1] ?? "")
     .split("\n")
     .filter(Boolean)
-    .map((line) => line.slice(indentation + 4).replace(/^["']|["']$/g, ""));
+    .map((line) => {
+      return line.slice(indentation + 4).replace(/^["']|["']$/g, "");
+    });
 };
 
 // `- uses: owner/repo/path@ref # comment`
 const USES = /^\s*(?:-\s+)?uses:\s*(\S+?)\s*(?:#\s*(\S+))?$/gm;
 
-export const usesReferences = (source: string): Array<{ reference: string; comment?: string }> =>
-  [...source.matchAll(USES)].map(([, reference, comment]) => ({
-    reference: reference ?? "",
-    ...(comment === undefined ? {} : { comment }),
-  }));
+export const usesReferences = (source: string): Array<{ reference: string; comment?: string }> => {
+  return [...source.matchAll(USES)].map(([, reference, comment]) => {
+    return {
+      reference: reference ?? "",
+      ...(comment === undefined ? {} : { comment }),
+    };
+  });
+};
 
-export const secretReferences = (source: string): string[] =>
-  [...source.matchAll(/\$\{\{ secrets\.([A-Z_]+) \}\}/g)].map((match) => {
+export const secretReferences = (source: string): string[] => {
+  return [...source.matchAll(/\$\{\{ secrets\.([A-Z_]+) \}\}/g)].map((match) => {
     const secret = match[1];
-    if (secret === undefined) throw new Error("Secret reference capture is missing");
+    if (secret === undefined) {
+      throw new Error("Secret reference capture is missing");
+    }
     return secret;
   });
+};
 
-export const usesAction = (source: string, action: string): boolean =>
-  usesReferences(source).some(({ reference }) => reference.startsWith(`${action}@`));
+export const usesAction = (source: string, action: string): boolean => {
+  return usesReferences(source).some(({ reference }) => {
+    return reference.startsWith(`${action}@`);
+  });
+};
 
 export const workflowStep = (source: string, name: string): string => {
   const lines = source.split("\n");
   const marker = `- name: ${name}`;
-  const start = lines.findIndex((line) => line.trimStart() === marker);
-  if (start < 0) throw new Error(`Workflow does not define the "${name}" step`);
+  const start = lines.findIndex((line) => {
+    return line.trimStart() === marker;
+  });
+  if (start < 0) {
+    throw new Error(`Workflow does not define the "${name}" step`);
+  }
 
   const firstLine = lines[start];
-  if (firstLine === undefined) throw new Error(`Workflow does not define the "${name}" step`);
+  if (firstLine === undefined) {
+    throw new Error(`Workflow does not define the "${name}" step`);
+  }
 
   const indentation = firstLine.length - firstLine.trimStart().length;
   let end = start + 1;
 
   while (end < lines.length) {
     const line = lines[end];
-    if (line === undefined) break;
+    if (line === undefined) {
+      break;
+    }
 
     const trimmed = line.trimStart();
-    if (trimmed.length > 0 && line.length - trimmed.length <= indentation) break;
+    if (trimmed.length > 0 && line.length - trimmed.length <= indentation) {
+      break;
+    }
     end += 1;
   }
 
@@ -85,8 +115,12 @@ export const workflowStep = (source: string, name: string): string => {
 export const workflowJob = (source: string, name: string): string => {
   const lines = source.split("\n");
   const marker = `  ${name}:`;
-  const start = lines.findIndex((line) => line === marker);
-  if (start < 0) throw new Error(`Workflow does not define the "${name}" job`);
+  const start = lines.findIndex((line) => {
+    return line === marker;
+  });
+  if (start < 0) {
+    throw new Error(`Workflow does not define the "${name}" job`);
+  }
 
   let end = start + 1;
   while (end < lines.length && !/^ {2}[A-Za-z_][A-Za-z0-9_-]*:$/.test(lines[end] ?? "")) {

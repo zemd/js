@@ -1,7 +1,6 @@
+import { stubEnvironment } from "@zemd/testing";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { stubEnvironment } from "@zemd/testing";
-
 import { sharedWorkflowsRelease } from "./shared-workflows-release.ts";
 
 void test("reports whether the contract version still needs a GitHub release", async (context) => {
@@ -10,11 +9,9 @@ void test("reports whether the contract version still needs a GitHub release", a
     GITHUB_REPOSITORY: "acme/repo",
   });
 
-  const fetch = context.mock.method(
-    globalThis,
-    "fetch",
-    async () => new Response("{}", { status: 200 }),
-  );
+  const fetch = context.mock.method(globalThis, "fetch", async () => {
+    return new Response("{}", { status: 200 });
+  });
   let output = "";
   context.mock.method(process.stdout, "write", (chunk: string | Uint8Array) => {
     output += String(chunk);
@@ -36,10 +33,14 @@ void test("fails closed when the exact GitHub release lookup fails", async (cont
     GITHUB_TOKEN: "secret",
     GITHUB_REPOSITORY: "acme/repo",
   });
-  context.mock.method(globalThis, "fetch", async () => new Response("{}", { status: 503 }));
+  context.mock.method(globalThis, "fetch", async () => {
+    return new Response("{}", { status: 503 });
+  });
 
   await assert.rejects(
-    Promise.resolve().then(() => sharedWorkflowsRelease.run(["pending", "1.2.3"])),
+    Promise.resolve().then(() => {
+      return sharedWorkflowsRelease.run(["pending", "1.2.3"]);
+    }),
     /GitHub returned 503/,
   );
 });

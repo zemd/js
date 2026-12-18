@@ -1,7 +1,3 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-
-import type { DynamicModule } from "@nestjs/common";
 import {
   Logger,
   LoggerModule,
@@ -9,6 +5,10 @@ import {
   PINO_LOGGER_OPTIONS,
   customLevels,
 } from "@zemd/nestjs-pino-logger";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { DynamicModule } from "@nestjs/common";
 import type { Logger as PinoLogger, LoggerOptions } from "pino";
 
 type ProviderRecord = Record<PropertyKey, unknown>;

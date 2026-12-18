@@ -30,6 +30,7 @@ Register the global module with direct Pino options or an asynchronous factory:
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { LoggerModule } from "@zemd/nestjs-pino-logger";
+
 import type { LoggerOptions } from "pino";
 
 @Module({
@@ -168,8 +169,8 @@ HTTP logging remains separate. Install `pino-http` in the application and
 reuse the registered standard Pino instance:
 
 ```typescript
-import { Logger, PINO_LOGGER_INSTANCE } from "@zemd/nestjs-pino-logger";
 import { NestFactory } from "@nestjs/core";
+import { Logger, PINO_LOGGER_INSTANCE } from "@zemd/nestjs-pino-logger";
 import pinoHttp from "pino-http";
 import { AppModule } from "./app.module";
 

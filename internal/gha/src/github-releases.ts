@@ -1,7 +1,8 @@
+import { packageReleaseTag } from "./release-tags.ts";
+
 import type { GitHubApi } from "./github.ts";
 import type { PackageArtifactManifest } from "./package-artifact.ts";
 import type { PublishedPackage } from "./pnpm.ts";
-import { packageReleaseTag } from "./release-tags.ts";
 
 const RELEASE_TAG_PREFIX = "release-";
 
@@ -18,7 +19,9 @@ const appendPackageTable = (
   packages: readonly PublishedPackage[],
   approvalRequired: boolean,
 ): void => {
-  if (packages.length === 0) return;
+  if (packages.length === 0) {
+    return;
+  }
 
   out.push(`## ${heading}`);
   if (approvalRequired) {
@@ -83,7 +86,9 @@ export const nextReleaseTag = async (api: GitHubApi, now: Date): Promise<string>
 
   for (let counter = 1; counter < 100; counter += 1) {
     const tag = counter === 1 ? base : `${base}.${counter}`;
-    if (!(await api.tagExists(tag))) return tag;
+    if (!(await api.tagExists(tag))) {
+      return tag;
+    }
   }
 
   throw new Error(`could not find a free release tag for ${base}`);
@@ -95,8 +100,12 @@ export const previousReleaseTag = async (api: GitHubApi): Promise<string> => {
   const releases = await api.listReleases();
   return (
     releases
-      .filter((release) => release.tag_name.startsWith(RELEASE_TAG_PREFIX))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.tag_name ?? ""
+      .filter((release) => {
+        return release.tag_name.startsWith(RELEASE_TAG_PREFIX);
+      })
+      .sort((a, b) => {
+        return b.created_at.localeCompare(a.created_at);
+      })[0]?.tag_name ?? ""
   );
 };
 
@@ -139,12 +148,20 @@ export const releasePublishedPackages = async ({
     return;
   }
 
-  const publishedReleases = [...published].sort((a, b) => a.name.localeCompare(b.name));
-  const stagedReleases = [...staged].sort((a, b) => a.name.localeCompare(b.name));
-  const releases = [...publishedReleases, ...stagedReleases].sort((a, b) =>
-    a.name.localeCompare(b.name),
+  const publishedReleases = [...published].sort((a, b) => {
+    return a.name.localeCompare(b.name);
+  });
+  const stagedReleases = [...staged].sort((a, b) => {
+    return a.name.localeCompare(b.name);
+  });
+  const releases = [...publishedReleases, ...stagedReleases].sort((a, b) => {
+    return a.name.localeCompare(b.name);
+  });
+  const packages = new Map(
+    manifest.packages.map((entry) => {
+      return [entry.name, entry];
+    }),
   );
-  const packages = new Map(manifest.packages.map((entry) => [entry.name, entry]));
   const submitted = new Set<string>();
   for (const release of releases) {
     if (submitted.has(release.name)) {
@@ -158,12 +175,18 @@ export const releasePublishedPackages = async ({
       );
     }
   }
-  const changelogs = new Map(manifest.packages.map((entry) => [entry.name, entry.changelog]));
+  const changelogs = new Map(
+    manifest.packages.map((entry) => {
+      return [entry.name, entry.changelog];
+    }),
+  );
 
   let failed = false;
 
   for (const { name, version } of releases) {
-    if (!(await createTag(api, packageReleaseTag(name, version), sha))) failed = true;
+    if (!(await createTag(api, packageReleaseTag(name, version), sha))) {
+      failed = true;
+    }
   }
 
   const releaseTag = await nextReleaseTag(api, now);
@@ -180,7 +203,9 @@ export const releasePublishedPackages = async ({
       changelogs,
       notes,
     }),
-    prerelease: releases.every(({ version }) => version.includes("-")),
+    prerelease: releases.every(({ version }) => {
+      return version.includes("-");
+    }),
   });
 
   if (created.ok) {
@@ -190,5 +215,7 @@ export const releasePublishedPackages = async ({
     console.error(`failed to create release ${releaseTag}:`, created.payload);
   }
 
-  if (failed) throw new Error("one or more release steps failed");
+  if (failed) {
+    throw new Error("one or more release steps failed");
+  }
 };

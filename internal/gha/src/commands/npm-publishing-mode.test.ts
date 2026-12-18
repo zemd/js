@@ -1,10 +1,9 @@
+import { stubEnvironment } from "@zemd/testing";
+import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { stubEnvironment } from "@zemd/testing";
-
 import { npmPublishingMode } from "./npm-publishing-mode.ts";
 
 const run = async (
@@ -12,7 +11,9 @@ const run = async (
   tagExists: boolean,
 ): Promise<{ readonly output: string; readonly requests: readonly string[] }> => {
   const directory = mkdtempSync(join(tmpdir(), "npm-publishing-mode-"));
-  context.after(() => rmSync(directory, { recursive: true, force: true }));
+  context.after(() => {
+    return rmSync(directory, { recursive: true, force: true });
+  });
   const workspace = join(directory, "workspace.json");
   const firstReleases = join(directory, "first-releases.txt");
   const directPackages = join(directory, "direct-packages.txt");

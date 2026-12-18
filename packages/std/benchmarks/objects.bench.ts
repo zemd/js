@@ -1,9 +1,7 @@
+import { merge } from "@zemd/std-modules/objects";
+import { benchmark, formatBenchmarkResult, toBencherMetricFormat } from "@zemd/testing";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-import { benchmark, formatBenchmarkResult, toBencherMetricFormat } from "@zemd/testing";
-
-import { merge } from "@zemd/std-modules/objects";
 
 const shallowDefaults = {
   retries: 2,

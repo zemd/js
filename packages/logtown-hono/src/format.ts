@@ -19,8 +19,12 @@ export type FormatTransformer<Context, Info> = (
 
 const trimLogMessage = (message: string): string => {
   let result = message.trim();
-  while (result.startsWith("-")) result = result.slice(1);
-  while (result.endsWith("-")) result = result.slice(0, -1);
+  while (result.startsWith("-")) {
+    result = result.slice(1);
+  }
+  while (result.endsWith("-")) {
+    result = result.slice(0, -1);
+  }
   return result.replace(/\s+/g, " ");
 };
 
@@ -33,12 +37,18 @@ const parse = (format: string): readonly FormatPart[] => {
     const index = match.index;
     const source = match[0];
     const key = match[1];
-    if (index === undefined || !source || !key) continue;
-    if (index > offset) parts.push({ type: "literal", value: format.slice(offset, index) });
+    if (index === undefined || !source || !key) {
+      continue;
+    }
+    if (index > offset) {
+      parts.push({ type: "literal", value: format.slice(offset, index) });
+    }
     parts.push({ type: "token", key, argument: match[2] });
     offset = index + source.length;
   }
-  if (offset < format.length) parts.push({ type: "literal", value: format.slice(offset) });
+  if (offset < format.length) {
+    parts.push({ type: "literal", value: format.slice(offset) });
+  }
   return parts;
 };
 
@@ -57,7 +67,9 @@ const transform = <Context, Info>(
 // rendering and structured fields, matching the original public behavior.
 export const compileFormat = <Context, Info>(format: string) => {
   const parts = parse(format);
-  const tokens = parts.filter((part): part is TokenPart => part.type === "token");
+  const tokens = parts.filter((part): part is TokenPart => {
+    return part.type === "token";
+  });
 
   return (
     transformers: Partial<Record<string, FormatTransformer<Context, Info>>>,
@@ -66,9 +78,11 @@ export const compileFormat = <Context, Info>(format: string) => {
   ): { readonly message: string } & Readonly<Record<string, string>> => {
     const message = trimLogMessage(
       parts
-        .map((part) =>
-          part.type === "literal" ? part.value : transform(part, transformers, context, info),
-        )
+        .map((part) => {
+          return part.type === "literal"
+            ? part.value
+            : transform(part, transformers, context, info);
+        })
         .join(""),
     );
     const result: Record<string, string> & { message: string } = { message };

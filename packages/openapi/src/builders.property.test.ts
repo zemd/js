@@ -1,9 +1,9 @@
 import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-
 import { builder, buildLicense, buildPathsObject, buildServerObject } from "./builders.ts";
 import { OpenSourceLicenses, type LicenseIdentifier } from "./licenses.ts";
+
 import type { ServerVariableObject } from "./types.ts";
 
 const PROTOTYPES: object[] = [Object.prototype, Array.prototype, Function.prototype];

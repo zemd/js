@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-
 import { requireEnv } from "../env.ts";
 import { releaseSharedWorkflows, sharedWorkflowReleasePending } from "../shared-workflows.ts";
-import type { Command } from "./command.ts";
 import { apiFromEnv } from "./context.ts";
+
+import type { Command } from "./command.ts";
 
 const manifestVersion = (packagePath: string): string => {
   const manifest: unknown = JSON.parse(readFileSync(packagePath, "utf8"));
@@ -51,7 +51,9 @@ export const sharedWorkflowsRelease: Command = {
       version: manifestVersion(packagePath),
       packagePath: dirname(packagePath),
       workflows: readdirSync(workflowsDir)
-        .filter((file) => file.startsWith("shared-") && file.endsWith(".yml"))
+        .filter((file) => {
+          return file.startsWith("shared-") && file.endsWith(".yml");
+        })
         .sort(),
     });
   },

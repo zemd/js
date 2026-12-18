@@ -66,8 +66,8 @@ registerWrapper({
 ```
 
 ```typescript
-import { createLogger, registerWrapper, type LoggerPayload } from "logtown";
 import debug from "debug";
+import { createLogger, registerWrapper, type LoggerPayload } from "logtown";
 
 if (process.env.NODE_ENV === "development") {
   // the following wrapper will log debug messages only to the debug logger

@@ -1,7 +1,6 @@
 import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-
 import {
   createLogger,
   disableOutput,

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-
 import {
   benchmark,
   formatBenchmarkResult,
@@ -52,10 +51,16 @@ void describe("benchmark", () => {
     );
     assert.strictEqual(shortCalls, 6);
 
-    const singleSample = benchmark("single sample", () => undefined, {
-      iterations: 3,
-      samples: 1,
-    });
+    const singleSample = benchmark(
+      "single sample",
+      () => {
+        return undefined;
+      },
+      {
+        iterations: 3,
+        samples: 1,
+      },
+    );
     assert.strictEqual(singleSample.variationPercent, null);
 
     let longCalls = 0;
@@ -70,34 +75,57 @@ void describe("benchmark", () => {
   });
 
   void test("rejects invalid iteration options", () => {
-    assert.throws(
-      () => benchmark("invalid", () => undefined, { iterations: 0 }),
-      /iterations must be a positive safe integer/,
-    );
-    assert.throws(
-      () => benchmark("invalid", () => undefined, { iterations: 1, samples: 1.5 }),
-      /samples must be a positive safe integer/,
-    );
-    assert.throws(
-      () =>
-        benchmark("invalid", () => undefined, {
+    assert.throws(() => {
+      return benchmark(
+        "invalid",
+        () => {
+          return undefined;
+        },
+        { iterations: 0 },
+      );
+    }, /iterations must be a positive safe integer/);
+    assert.throws(() => {
+      return benchmark(
+        "invalid",
+        () => {
+          return undefined;
+        },
+        { iterations: 1, samples: 1.5 },
+      );
+    }, /samples must be a positive safe integer/);
+    assert.throws(() => {
+      return benchmark(
+        "invalid",
+        () => {
+          return undefined;
+        },
+        {
           iterations: 1,
           warmupIterations: -1,
-        }),
-      /warmupIterations must be a non-negative safe integer/,
-    );
-    assert.throws(
-      () => benchmark("invalid", () => undefined, { iterations: 1, budgetNanoseconds: 0 }),
-      /budgetNanoseconds must be a positive finite number/,
-    );
-    assert.throws(
-      () =>
-        benchmark("invalid", () => undefined, {
+        },
+      );
+    }, /warmupIterations must be a non-negative safe integer/);
+    assert.throws(() => {
+      return benchmark(
+        "invalid",
+        () => {
+          return undefined;
+        },
+        { iterations: 1, budgetNanoseconds: 0 },
+      );
+    }, /budgetNanoseconds must be a positive finite number/);
+    assert.throws(() => {
+      return benchmark(
+        "invalid",
+        () => {
+          return undefined;
+        },
+        {
           iterations: 1,
           budgetNanoseconds: Number.POSITIVE_INFINITY,
-        }),
-      /budgetNanoseconds must be a positive finite number/,
-    );
+        },
+      );
+    }, /budgetNanoseconds must be a positive finite number/);
   });
 
   void test("rejects thenable tasks during warmup and measurement", async () => {
@@ -110,24 +138,32 @@ void describe("benchmark", () => {
       },
     };
 
-    assert.throws(
-      () =>
-        benchmark("async warmup", () => thenable, {
+    assert.throws(() => {
+      return benchmark(
+        "async warmup",
+        () => {
+          return thenable;
+        },
+        {
           iterations: 1,
           samples: 1,
           warmupIterations: 1,
-        }),
-      /benchmark task must be synchronous/,
-    );
-    assert.throws(
-      () =>
-        benchmark("async measurement", () => thenable, {
+        },
+      );
+    }, /benchmark task must be synchronous/);
+    assert.throws(() => {
+      return benchmark(
+        "async measurement",
+        () => {
+          return thenable;
+        },
+        {
           iterations: 1,
           samples: 1,
           warmupIterations: 0,
-        }),
-      /benchmark task must be synchronous/,
-    );
+        },
+      );
+    }, /benchmark task must be synchronous/);
 
     await Promise.resolve();
     assert.strictEqual(handledThenables, 2);
@@ -256,15 +292,15 @@ void describe("benchmark", () => {
       variationPercent: null,
     };
 
-    assert.throws(() => toBencherMetricFormat([result]), /names must not be empty/);
-    assert.throws(
-      () =>
-        toBencherMetricFormat([
-          { ...result, name: "same" },
-          { ...result, name: "same" },
-        ]),
-      /Duplicate Bencher benchmark name: same/,
-    );
+    assert.throws(() => {
+      return toBencherMetricFormat([result]);
+    }, /names must not be empty/);
+    assert.throws(() => {
+      return toBencherMetricFormat([
+        { ...result, name: "same" },
+        { ...result, name: "same" },
+      ]);
+    }, /Duplicate Bencher benchmark name: same/);
 
     const prototypeName = toBencherMetricFormat([{ ...result, name: "__proto__" }]);
     assert.ok(Object.hasOwn(prototypeName, "__proto__"));
@@ -283,13 +319,11 @@ void describe("benchmark", () => {
       variationPercent: null,
     };
 
-    assert.throws(
-      () => toBencherMetricFormat([{ ...result, meanNanoseconds: Number.NaN }]),
-      /meanNanoseconds must be a finite number/,
-    );
-    assert.throws(
-      () => toBencherMetricFormat([{ ...result, operationsPerSecond: Number.POSITIVE_INFINITY }]),
-      /operationsPerSecond must be a finite number/,
-    );
+    assert.throws(() => {
+      return toBencherMetricFormat([{ ...result, meanNanoseconds: Number.NaN }]);
+    }, /meanNanoseconds must be a finite number/);
+    assert.throws(() => {
+      return toBencherMetricFormat([{ ...result, operationsPerSecond: Number.POSITIVE_INFINITY }]);
+    }, /operationsPerSecond must be a finite number/);
   });
 });

@@ -1,9 +1,8 @@
+import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-
 import { contractVersion } from "./contract-version.ts";
 
 const directories: string[] = [];

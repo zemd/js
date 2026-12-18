@@ -1,8 +1,8 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { collectChanges, parseFileChanges, type GitRunner } from "./signed-commit.ts";
 
 import type { FileChanges } from "./github.ts";
-import { collectChanges, parseFileChanges, type GitRunner } from "./signed-commit.ts";
 
 const CHANGE_FILE = "changes.json";
 const BODY_FILE = "pr-body.md";

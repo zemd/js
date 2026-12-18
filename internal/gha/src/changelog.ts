@@ -24,24 +24,31 @@ export const changelogEntry = (packagePath: string, version: string): string => 
       return "";
     }
     const canonical = realpathSync(path);
-    if (!isWithin(root, canonical)) return "";
+    if (!isWithin(root, canonical)) {
+      return "";
+    }
     changelog = readFileSync(canonical, "utf8");
   } catch {
     return "";
   }
 
   const lines = changelog.split("\n");
-  const start = lines.findIndex(
-    (line) =>
+  const start = lines.findIndex((line) => {
+    return (
       line
         .trim()
         .replace(/\s+-\s+\d{4}-\d{2}-\d{2}$/, "")
-        .replace(/[[\]]/g, "") === `## ${version}`,
-  );
-  if (start === -1) return "";
+        .replace(/[[\]]/g, "") === `## ${version}`
+    );
+  });
+  if (start === -1) {
+    return "";
+  }
 
   const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.startsWith("## "));
+  const end = rest.findIndex((line) => {
+    return line.startsWith("## ");
+  });
 
   return (end === -1 ? rest : rest.slice(0, end))
     .join("\n")

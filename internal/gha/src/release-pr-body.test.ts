@@ -1,11 +1,11 @@
+import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
+import { renderReleasePrBody } from "./release-pr-body.ts";
 
 import type { WorkspacePackage } from "./pnpm.ts";
-import { renderReleasePrBody } from "./release-pr-body.ts";
 
 const directories: string[] = [];
 
@@ -27,7 +27,9 @@ const workspaceEntry = (
   version: string,
   path: string,
   isPrivate = false,
-): WorkspacePackage => ({ name, version, path, private: isPrivate });
+): WorkspacePackage => {
+  return { name, version, path, private: isPrivate };
+};
 
 void test("renders a same-version unpublished package as a first release", () => {
   const path = packageFixture(`# @zemd/new-package
@@ -111,9 +113,10 @@ void test("reports when only private packages were prepared", () => {
 });
 
 void test("refuses to render a release for a package outside the workspace snapshot", () => {
-  assert.throws(
-    () =>
-      renderReleasePrBody([{ name: "ghost", currentVersion: "1.0.0", newVersion: "1.0.1" }], []),
-    /ghost is missing from the workspace snapshot/,
-  );
+  assert.throws(() => {
+    return renderReleasePrBody(
+      [{ name: "ghost", currentVersion: "1.0.0", newVersion: "1.0.1" }],
+      [],
+    );
+  }, /ghost is missing from the workspace snapshot/);
 });

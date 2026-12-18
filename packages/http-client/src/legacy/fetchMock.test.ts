@@ -1,14 +1,13 @@
 /**
  * Tests for mock responses, endpoint registration, and pathname matching.
  *
- * @module fetchMock.test
+ * @module legacy/fetchMock.test
  */
 
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
-
+import { FetchMock } from "../index.ts";
 import { fetchMock, addEndpointMock, clearEndpointMocks, type TMockMethod } from "./fetchMock.ts";
-import { FetchMock } from "./index.ts";
 
 void describe("fetchMock", () => {
   beforeEach(() => {
@@ -85,7 +84,9 @@ void describe("fetchMock", () => {
     assert.strictEqual(response.status, 200);
 
     // Request: its method is used when no init override is provided.
-    addEndpointMock(endpoint, "POST", () => ({ posted: true }));
+    addEndpointMock(endpoint, "POST", () => {
+      return { posted: true };
+    });
     response = await fetchMock(new Request(url, { method: "POST" }));
     assert.deepStrictEqual(await response.json(), { posted: true });
   });
@@ -181,15 +182,25 @@ void describe("fetchMock", () => {
 });
 
 void describe("FetchMock namespace", () => {
-  beforeEach(() => FetchMock.clear());
-  afterEach(() => FetchMock.clear());
+  beforeEach(() => {
+    return FetchMock.clear();
+  });
+  afterEach(() => {
+    return FetchMock.clear();
+  });
 
   void it("matches QUERY separately from GET and POST through both mock APIs", async () => {
     const method: FetchMock.Method = "QUERY";
     const legacyMethod: TMockMethod = method;
-    FetchMock.register("/search", "GET", () => ({ method: "GET" }));
-    FetchMock.register("/search", "POST", () => ({ method: "POST" }));
-    addEndpointMock("/search", legacyMethod, () => ({ method }));
+    FetchMock.register("/search", "GET", () => {
+      return { method: "GET" };
+    });
+    FetchMock.register("/search", "POST", () => {
+      return { method: "POST" };
+    });
+    addEndpointMock("/search", legacyMethod, () => {
+      return { method };
+    });
     const request = new Request("https://example.com/search", {
       method,
       headers: { "Content-Type": "application/json" },
@@ -209,8 +220,12 @@ void describe("FetchMock namespace", () => {
   });
 
   void it("shares registrations and clearing with the compatibility API", async () => {
-    addEndpointMock("/legacy", "GET", () => ({ api: "legacy" }));
-    FetchMock.register("/namespace", "GET", () => ({ api: "namespace" }));
+    addEndpointMock("/legacy", "GET", () => {
+      return { api: "legacy" };
+    });
+    FetchMock.register("/namespace", "GET", () => {
+      return { api: "namespace" };
+    });
 
     assert.deepStrictEqual(await (await FetchMock.fetch("https://example.com/legacy")).json(), {
       api: "legacy",
@@ -223,7 +238,9 @@ void describe("FetchMock namespace", () => {
     await assert.rejects(fetchMock("https://example.com/legacy"), /No mock data/);
     await assert.rejects(fetchMock("https://example.com/namespace"), /No mock data/);
 
-    FetchMock.register("/namespace", "GET", () => ({ api: "namespace" }));
+    FetchMock.register("/namespace", "GET", () => {
+      return { api: "namespace" };
+    });
     clearEndpointMocks();
     await assert.rejects(FetchMock.fetch("https://example.com/namespace"), /No mock data/);
   });
@@ -231,10 +248,12 @@ void describe("FetchMock namespace", () => {
   void it("awaits async data and passes the full URL and original options to the implementation", async (context) => {
     const pathname: FetchMock.Pathname = "/users";
     const method: FetchMock.Method = "POST";
-    const implementation = context.mock.fn<FetchMock.Implementation>(async (url, options) => ({
-      page: url.searchParams.get("page"),
-      body: options?.body,
-    }));
+    const implementation = context.mock.fn<FetchMock.Implementation>(async (url, options) => {
+      return {
+        page: url.searchParams.get("page"),
+        body: options?.body,
+      };
+    });
     const options = Object.freeze({ method: "post", body: "payload" });
     FetchMock.register(pathname, method, implementation);
 
@@ -253,7 +272,9 @@ void describe("FetchMock namespace", () => {
 
   void it("preserves a Response returned asynchronously", async () => {
     const response = new Response("created", { status: 201, headers: { "X-Mock": "yes" } });
-    FetchMock.register("/users", "POST", async () => response);
+    FetchMock.register("/users", "POST", async () => {
+      return response;
+    });
 
     const result = await FetchMock.fetch("https://example.com/users", { method: "POST" });
 
@@ -264,8 +285,12 @@ void describe("FetchMock namespace", () => {
   });
 
   void it("lets init override a Request method without changing the Request", async () => {
-    FetchMock.register("/users", "POST", () => ({ method: "POST" }));
-    FetchMock.register("/users", "PATCH", () => ({ method: "PATCH" }));
+    FetchMock.register("/users", "POST", () => {
+      return { method: "POST" };
+    });
+    FetchMock.register("/users", "PATCH", () => {
+      return { method: "PATCH" };
+    });
     const request = new Request("https://example.com/users", { method: "POST" });
 
     assert.deepStrictEqual(await (await FetchMock.fetch(request, { method: "patch" })).json(), {
@@ -279,9 +304,15 @@ void describe("FetchMock namespace", () => {
   void it("replaces equivalent regexp registrations without disturbing other methods", async () => {
     const pattern = /\/users\/\d+/giy;
     pattern.lastIndex = 7;
-    FetchMock.register(pattern, "GET", () => ({ version: 1 }));
-    FetchMock.register(/\/users\/\d+/i, "GET", () => ({ version: 2 }));
-    FetchMock.register(/\/users\/\d+/i, "POST", () => ({ created: true }));
+    FetchMock.register(pattern, "GET", () => {
+      return { version: 1 };
+    });
+    FetchMock.register(/\/users\/\d+/i, "GET", () => {
+      return { version: 2 };
+    });
+    FetchMock.register(/\/users\/\d+/i, "POST", () => {
+      return { created: true };
+    });
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
       assert.deepStrictEqual(
@@ -303,7 +334,9 @@ void describe("FetchMock namespace", () => {
     FetchMock.register("/rejected", "GET", async () => {
       throw failure;
     });
-    FetchMock.register("/unserializable", "GET", () => 1n);
+    FetchMock.register("/unserializable", "GET", () => {
+      return 1n;
+    });
 
     for (const path of ["/rejected", "/unserializable"]) {
       const response = await FetchMock.fetch(`https://example.com${path}`);

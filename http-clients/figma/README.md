@@ -26,7 +26,29 @@ console.log(response);
 Path identifiers are treated as raw single segments. Values containing delimiters, dot
 segments, control characters, or pre-encoded `%` sequences are rejected before a request is
 sent. `figmaToken()` also refuses to attach a credential to any origin other than
-`https://api.figma.com`.
+`https://api.figma.com`, rejecting with an `HttpError` of kind `invalidRequest`.
+
+### Errors
+
+Methods resolve to the JSON body of 2xx responses. Every failure rejects with a native `Error`
+whose `cause` is an `@zemd/http-client` `HttpError`, for example
+`status` for non-2xx responses (the parsed error body is in `cause.body`):
+
+```ts
+import { HttpError } from "@zemd/http-client";
+
+try {
+  await client.v1.files.getFile("filekey");
+} catch (error) {
+  if (HttpError.is(error, "status") && error.cause.status === 404) {
+    // handle a missing file
+  }
+  throw error;
+}
+```
+
+Additional transformers, such as `Retry.make()` or `Timeout.make(10_000)`, can be passed next to
+`figmaToken()`.
 
 ## License
 

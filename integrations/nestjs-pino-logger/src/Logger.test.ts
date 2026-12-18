@@ -1,21 +1,19 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
 import { Logger as NestLogger } from "@nestjs/common";
-
-import pino, { type Logger as PinoLogger } from "pino";
-
-import {
-  createLoggerHarness,
-  LOG_LEVELS,
-  PINO_LEVEL_BY_NEST_LEVEL,
-  writeLog,
-} from "./Logger.test-harness.ts";
 import {
   buildPinoMessage,
   formatLogMessage,
   Logger,
   PinoMessageSymbol,
 } from "@zemd/nestjs-pino-logger";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import pino, { type Logger as PinoLogger } from "pino";
+import {
+  createLoggerHarness,
+  LOG_LEVELS,
+  PINO_LEVEL_BY_NEST_LEVEL,
+  writeLog,
+} from "./Logger.test-harness.ts";
 
 void describe("Logger", () => {
   void it("maps every NestJS level to its standard Pino level", () => {
@@ -133,8 +131,16 @@ void describe("Logger", () => {
       password: "[Redacted]",
       credentials: { token: "[Redacted]" },
     });
-    assert.ok(output.every((line) => !line.includes("secret")));
-    assert.ok(records.every((record) => !Object.hasOwn(record, "formattedMsg")));
+    assert.ok(
+      output.every((line) => {
+        return !line.includes("secret");
+      }),
+    );
+    assert.ok(
+      records.every((record) => {
+        return !Object.hasOwn(record, "formattedMsg");
+      }),
+    );
   });
 
   void it("logs null, Error values, and explicit stacks through their respective paths", () => {
@@ -233,11 +239,13 @@ void describe("Logger", () => {
 
     assert.deepStrictEqual(
       calls,
-      LOG_LEVELS.map((level) => ({
-        arguments: [{ params: { requestId: "request-1", attempt: 2 } }, "processed"],
-        bindings: { context: "Worker" },
-        level: PINO_LEVEL_BY_NEST_LEVEL[level],
-      })),
+      LOG_LEVELS.map((level) => {
+        return {
+          arguments: [{ params: { requestId: "request-1", attempt: 2 } }, "processed"],
+          bindings: { context: "Worker" },
+          level: PINO_LEVEL_BY_NEST_LEVEL[level],
+        };
+      }),
     );
     assert.deepStrictEqual(first, { requestId: "request-1", attempt: 1 });
     assert.deepStrictEqual(second, { attempt: 2 });

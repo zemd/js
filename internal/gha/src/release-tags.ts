@@ -1,1 +1,3 @@
-export const packageReleaseTag = (name: string, version: string): string => `${name}@${version}`;
+export const packageReleaseTag = (name: string, version: string): string => {
+  return `${name}@${version}`;
+};

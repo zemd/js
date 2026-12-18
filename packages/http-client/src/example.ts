@@ -4,7 +4,7 @@
  * @module example
  */
 
-import { Fetcher, RequestTransformer, UrlTransformer, type HttpClient } from "./index.ts";
+import { Body, HttpClient, RequestTransformer, ResponseHandler, UrlTransformer } from "./index.ts";
 
 type Token = {
   access_token: string;
@@ -20,7 +20,8 @@ const createOAuth2Client = (opts: {
   debug?: boolean;
   credentials: { client_id: string; client_secret: string; audience: string };
 }) => {
-  const fetcher = Fetcher.make([UrlTransformer.prependPath("https://auth.example.com/oauth")]);
+  const auth = HttpClient.make([UrlTransformer.baseUrl("https://auth.example.com/oauth")]);
+  const readToken = ResponseHandler.match({ 200: Body.json<Token>() });
 
   let cachedToken: Token | null = null;
   const fetchToken = async (payload: {
@@ -29,10 +30,12 @@ const createOAuth2Client = (opts: {
     audience: string;
     //...
   }) => {
-    return fetcher<Token>("/token", [
-      RequestTransformer.setMethod("POST"),
-      RequestTransformer.setBody(JSON.stringify(payload)),
-    ]);
+    const client = HttpClient.make(
+      [RequestTransformer.setMethod("POST"), RequestTransformer.setBody(JSON.stringify(payload))],
+      auth,
+    );
+    const { data } = await ResponseHandler.bind(client, readToken)("/token");
+    return data;
   };
 
   return {
@@ -67,13 +70,21 @@ type ActionResponse = {
   hello: string;
 };
 const createApiSdk = (oauthClient: ReturnType<typeof createOAuth2Client>) => {
-  const fetcher = Fetcher.make([
-    UrlTransformer.prependPath("https://api.example.com"),
+  const api = HttpClient.make([
+    UrlTransformer.baseUrl("https://api.example.com"),
     bearerToken(oauthClient),
   ]);
+  const someAction = ResponseHandler.bind(
+    api,
+    ResponseHandler.match({
+      200: Body.json<ActionResponse>(),
+      404: Body.empty(),
+    }),
+  );
   return {
-    someAction: async (param: number) => {
-      return fetcher<ActionResponse>(`/some/path/${param}`, [RequestTransformer.setMethod("GET")]);
+    someAction: async (param: number): Promise<ActionResponse | null> => {
+      const result = await someAction(`/some/path/${param}`);
+      return result.status === 200 ? result.data : null;
     },
   };
 };

@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-
 import { changelogEntry } from "./changelog.ts";
 import { isPublicWorkspacePackage } from "./pnpm.ts";
+
 import type { PublishedPackage, WorkspacePackage } from "./pnpm.ts";
 
 const MAX_PACKAGES = 100;
@@ -59,19 +59,25 @@ const exactKeys = (
 
 const stringField = (value: Record<string, unknown>, key: string, context: string): string => {
   const field = value[key];
-  if (typeof field !== "string") throw new Error(`${context}.${key}: expected a string`);
+  if (typeof field !== "string") {
+    throw new Error(`${context}.${key}: expected a string`);
+  }
   return field;
 };
 
 const portablePath = (path: string): string => {
-  if (path === ".") return path;
+  if (path === ".") {
+    return path;
+  }
   if (
     path.length === 0 ||
     path.length > 4_096 ||
     path.includes("\\") ||
     isAbsolute(path) ||
     path.startsWith("../") ||
-    path.split("/").some((segment) => segment === "" || segment === "." || segment === "..")
+    path.split("/").some((segment) => {
+      return segment === "" || segment === "." || segment === "..";
+    })
   ) {
     throw new Error(`invalid workspace path: ${JSON.stringify(path)}`);
   }
@@ -88,10 +94,13 @@ const validateNameVersion = (name: string, version: string): void => {
 };
 
 const regularTarball = (directory: string, file: string): { path: string; size: number } => {
-  if (!TARBALL_NAME.test(file)) throw new Error(`invalid release tarball name: ${file}`);
+  if (!TARBALL_NAME.test(file)) {
+    throw new Error(`invalid release tarball name: ${file}`);
+  }
   const path = resolve(directory, file);
-  if (!isWithin(directory, path))
+  if (!isWithin(directory, path)) {
     throw new Error(`release tarball is outside its artifact: ${file}`);
+  }
   const metadata = lstatSync(path);
   if (
     !metadata.isFile() ||
@@ -103,7 +112,9 @@ const regularTarball = (directory: string, file: string): { path: string; size: 
       `${file} must be a non-empty regular file of at most ${MAX_TARBALL_BYTES} bytes`,
     );
   }
-  if (realpathSync(path) !== path) throw new Error(`${file} must not traverse a symbolic link`);
+  if (realpathSync(path) !== path) {
+    throw new Error(`${file} must not traverse a symbolic link`);
+  }
   return { path, size: metadata.size };
 };
 
@@ -200,8 +211,9 @@ export const createPackageArtifact = ({
   workspace,
 }: CreatePackageArtifactInput): PackageArtifactManifest => {
   const directory = artifactDirectory(inputDirectory);
-  if (readdirSync(directory).length !== 0)
+  if (readdirSync(directory).length !== 0) {
     throw new Error("package artifact directory is not empty");
+  }
   const canonicalRoot = realpathSync(resolve(root));
   const publicPackages = workspace.filter(isPublicWorkspacePackage);
   if (publicPackages.length === 0 || publicPackages.length > MAX_PACKAGES) {
@@ -264,7 +276,12 @@ export const validatePackageArtifact = ({
     throw new Error("manifest.json must be a regular file of at most 1 MiB");
   }
   const manifest = parseManifest(readFileSync(manifestPath, "utf8"));
-  const expected = ["manifest.json", ...manifest.packages.map(({ file }) => file)].sort();
+  const expected = [
+    "manifest.json",
+    ...manifest.packages.map(({ file }) => {
+      return file;
+    }),
+  ].sort();
   if (entries.join("\0") !== expected.join("\0")) {
     throw new Error("package artifact contains unexpected or missing files");
   }
@@ -290,12 +307,14 @@ export const validatePackageArtifact = ({
 export const workspaceFromPackageArtifact = (
   manifest: PackageArtifactManifest,
 ): readonly WorkspacePackage[] => {
-  return manifest.packages.map(({ name, path, version }) => ({
-    name,
-    path,
-    private: false,
-    version,
-  }));
+  return manifest.packages.map(({ name, path, version }) => {
+    return {
+      name,
+      path,
+      private: false,
+      version,
+    };
+  });
 };
 
 export const tarballForPackage = (
@@ -303,11 +322,17 @@ export const tarballForPackage = (
   manifest: PackageArtifactManifest,
   packageName: string,
 ): string => {
-  const entry = manifest.packages.find(({ name }) => name === packageName);
-  if (!entry) throw new Error(`package is absent from the release artifact: ${packageName}`);
+  const entry = manifest.packages.find(({ name }) => {
+    return name === packageName;
+  });
+  if (!entry) {
+    throw new Error(`package is absent from the release artifact: ${packageName}`);
+  }
   const artifact = artifactDirectory(directory);
   const tarball = regularTarball(artifact, entry.file);
-  if (hash(tarball.path) !== entry.sha256) throw new Error(`SHA-256 mismatch for ${entry.file}`);
+  if (hash(tarball.path) !== entry.sha256) {
+    throw new Error(`SHA-256 mismatch for ${entry.file}`);
+  }
   return tarball.path;
 };
 
@@ -316,11 +341,17 @@ export const publishSummary = (
   packageNames: readonly string[],
 ): { readonly publishedPackages: readonly PublishedPackage[] } => {
   const unique = new Set(packageNames);
-  if (unique.size !== packageNames.length) throw new Error("publish summary contains duplicates");
+  if (unique.size !== packageNames.length) {
+    throw new Error("publish summary contains duplicates");
+  }
   return {
     publishedPackages: packageNames.map((packageName) => {
-      const entry = manifest.packages.find(({ name }) => name === packageName);
-      if (!entry) throw new Error(`package is absent from the release artifact: ${packageName}`);
+      const entry = manifest.packages.find(({ name }) => {
+        return name === packageName;
+      });
+      if (!entry) {
+        throw new Error(`package is absent from the release artifact: ${packageName}`);
+      }
       return { name: entry.name, version: entry.version };
     }),
   };

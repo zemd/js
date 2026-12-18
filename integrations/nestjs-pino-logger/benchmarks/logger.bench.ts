@@ -1,6 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-
 import {
   Logger,
   PinoMessageSymbol,
@@ -8,6 +5,9 @@ import {
   formatLogMessage,
 } from "@zemd/nestjs-pino-logger";
 import { benchmark, formatBenchmarkResult, toBencherMetricFormat } from "@zemd/testing";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
 import type { Logger as PinoLogger } from "pino";
 
 let checksum = 0;

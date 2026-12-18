@@ -1,7 +1,8 @@
-import type { MiddlewareHandler, Context as HonoContext } from "hono";
 import { createLogger } from "logtown";
-import type { ConnInfo, GetConnInfo } from "hono/conninfo";
 import { compileFormat } from "./format.ts";
+
+import type { MiddlewareHandler, Context as HonoContext } from "hono";
+import type { ConnInfo, GetConnInfo } from "hono/conninfo";
 
 const logger = createLogger("http");
 
@@ -69,8 +70,12 @@ const CLF_MONTH = [
 // Information that is retrieved from the request MUST be replaced with "-" when is not available
 // Information that is retrieved from the response MUST be replaced with ""(empty string) when is not available
 const transformers: Partial<Record<SupportedTransformers, TransformerFn>> = {
-  "remote-addr": (_context, info) => info.connInfo?.remote.address ?? "-",
-  method: (context) => context.req.method,
+  "remote-addr": (_context, info) => {
+    return info.connInfo?.remote.address ?? "-";
+  },
+  method: (context) => {
+    return context.req.method;
+  },
   url: (context) => {
     const { url } = context.req.raw;
     try {
@@ -79,8 +84,12 @@ const transformers: Partial<Record<SupportedTransformers, TransformerFn>> = {
       return url;
     }
   },
-  referrer: (context) => context.req.header("referer") ?? context.req.header("referrer") ?? "-",
-  "user-agent": (context) => context.req.header("user-agent") ?? "-",
+  referrer: (context) => {
+    return context.req.header("referer") ?? context.req.header("referrer") ?? "-";
+  },
+  "user-agent": (context) => {
+    return context.req.header("user-agent") ?? "-";
+  },
   status: (context, executionInfo) => {
     if (executionInfo.stage === "after") {
       return `${context.res.status}`;
@@ -127,8 +136,12 @@ const transformers: Partial<Record<SupportedTransformers, TransformerFn>> = {
 
     return "";
   },
-  "remote-user": () => "-", // use `basic-auth` package for parsing authorization header with Basic Auth credentials
-  "http-version": () => "-",
+  "remote-user": () => {
+    return "-";
+  }, // use `basic-auth` package for parsing authorization header with Basic Auth credentials
+  "http-version": () => {
+    return "-";
+  },
 };
 
 export const loggerHttp = ({

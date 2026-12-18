@@ -1,14 +1,18 @@
 import { readFileSync, writeFileSync } from "node:fs";
-
 import { packageExistsOnRegistry, planNpmPublishing } from "../npm-publishing.ts";
 import { parseWorkspacePackages } from "../pnpm.ts";
 import { packageReleaseTag } from "../release-tags.ts";
-import type { Command } from "./command.ts";
 import { apiFromEnv } from "./context.ts";
 
+import type { Command } from "./command.ts";
+
 const parseBoolean = (value: string): boolean => {
-  if (value === "true") return true;
-  if (value === "false") return false;
+  if (value === "true") {
+    return true;
+  }
+  if (value === "false") {
+    return false;
+  }
   throw new Error(`npm-publishing-mode: expected "true" or "false", got "${value}"`);
 };
 
@@ -45,17 +49,22 @@ export const npmPublishingMode: Command = {
     const plan = await planNpmPublishing(
       parseWorkspacePackages(readFileSync(workspacePath, "utf8")),
       stagedPublishing,
-      (packageName) =>
-        packageExistsOnRegistry(packageName, registryUrl, (url, init) =>
-          fetch(url, { headers: init.headers }),
-        ),
-      (tag) => api.tagExists(tag),
+      (packageName) => {
+        return packageExistsOnRegistry(packageName, registryUrl, (url, init) => {
+          return fetch(url, { headers: init.headers });
+        });
+      },
+      (tag) => {
+        return api.tagExists(tag);
+      },
     );
 
     if (plan.previouslySubmittedPackages.length > 0) {
       console.error(
         `Skipping versions already recorded by immutable release tags: ${plan.previouslySubmittedPackages
-          .map(({ name, version }) => packageReleaseTag(name, version))
+          .map(({ name, version }) => {
+            return packageReleaseTag(name, version);
+          })
           .join(", ")}`,
       );
     }
@@ -70,15 +79,27 @@ export const npmPublishingMode: Command = {
 
     writeFileSync(
       firstReleasesPath,
-      plan.firstReleasePackages.map((packageName) => `${packageName}\n`).join(""),
+      plan.firstReleasePackages
+        .map((packageName) => {
+          return `${packageName}\n`;
+        })
+        .join(""),
     );
     writeFileSync(
       directPackagesPath,
-      plan.directPackages.map((packageName) => `${packageName}\n`).join(""),
+      plan.directPackages
+        .map((packageName) => {
+          return `${packageName}\n`;
+        })
+        .join(""),
     );
     writeFileSync(
       stagedPackagesPath,
-      plan.stagedPackages.map((packageName) => `${packageName}\n`).join(""),
+      plan.stagedPackages
+        .map((packageName) => {
+          return `${packageName}\n`;
+        })
+        .join(""),
     );
 
     process.stdout.write(

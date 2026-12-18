@@ -9,10 +9,11 @@ import {
   type Provider,
   type ValueProvider,
 } from "@nestjs/common";
+import pino from "pino";
 import { Logger } from "./Logger";
 import { PINO_LOGGER_INSTANCE, PINO_LOGGER_OPTIONS } from "./logger.constants";
+
 import type { LoggerOptions } from "pino";
-import pino from "pino";
 
 export type LoggerOptionsFactory<TArguments extends unknown[] = unknown[]> = (
   ...arguments_: TArguments

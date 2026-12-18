@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-
 import { commands } from "../commands/index.ts";
 import { planContractVersion } from "../contract-version.ts";
 import {
@@ -27,19 +26,29 @@ const INVOCATION = /(?:gha\.mjs|\$\{SHARED_CLI\})"?[ ]+([a-z-]+)/g;
 
 const workflowJavaScript = (step: string): string => {
   const lines = step.split("\n");
-  const marker = lines.findIndex((line) => line.trim() === "script: |");
-  if (marker < 0) throw new Error("Workflow step does not contain an inline script");
+  const marker = lines.findIndex((line) => {
+    return line.trim() === "script: |";
+  });
+  if (marker < 0) {
+    throw new Error("Workflow step does not contain an inline script");
+  }
 
   const markerLine = lines[marker];
-  if (markerLine === undefined) throw new Error("Workflow script marker is missing");
+  if (markerLine === undefined) {
+    throw new Error("Workflow script marker is missing");
+  }
   const indentation = markerLine.length - markerLine.trimStart().length + 2;
   const prefix = " ".repeat(indentation);
 
   return lines
     .slice(marker + 1)
     .map((line) => {
-      if (line.length === 0) return "";
-      if (!line.startsWith(prefix)) throw new Error("Workflow script indentation is invalid");
+      if (line.length === 0) {
+        return "";
+      }
+      if (!line.startsWith(prefix)) {
+        throw new Error("Workflow script indentation is invalid");
+      }
       return line.slice(indentation);
     })
     .join("\n");
@@ -163,15 +172,21 @@ void test("the shared-action detector requires an action change without an exist
         repo: { owner: "zemd", repo: "js" },
       },
       core: {
-        info: () => undefined,
-        setOutput: (name: string, value: string) => outputs.set(name, value),
+        info: () => {
+          return undefined;
+        },
+        setOutput: (name: string, value: string) => {
+          return outputs.set(name, value);
+        },
       },
       github: {
-        paginate: () => Promise.resolve(files),
+        paginate: () => {
+          return Promise.resolve(files);
+        },
         rest: {
           pulls: {
-            get: () =>
-              Promise.resolve({
+            get: () => {
+              return Promise.resolve({
                 data: {
                   base: { ref: "main", sha: baseSha },
                   head: {
@@ -183,8 +198,11 @@ void test("the shared-action detector requires an action change without an exist
                   state: "open",
                   user: { login: author },
                 },
-              }),
-            listFiles: () => Promise.resolve(),
+              });
+            },
+            listFiles: () => {
+              return Promise.resolve();
+            },
           },
           repos: {
             getContent: ({ path, ref }: { path: string; ref: string }) => {
@@ -334,8 +352,12 @@ void test("the Branchkeeper step creates only the fixed changeset commit", async
     Buffer,
     context: { repo: { owner: "zemd", repo: "js" } },
     core: {
-      info: () => undefined,
-      notice: () => undefined,
+      info: () => {
+        return undefined;
+      },
+      notice: () => {
+        return undefined;
+      },
     },
     github: {
       graphql: (_mutation: string, variables: { input: unknown }) => {
@@ -346,8 +368,8 @@ void test("the Branchkeeper step creates only the fixed changeset commit", async
       },
       rest: {
         pulls: {
-          get: () =>
-            Promise.resolve({
+          get: () => {
+            return Promise.resolve({
               data: {
                 base: { ref: "main" },
                 head: {
@@ -359,10 +381,13 @@ void test("the Branchkeeper step creates only the fixed changeset commit", async
                 state: "open",
                 user: { login: "dependabot[bot]" },
               },
-            }),
+            });
+          },
         },
         repos: {
-          getContent: () => Promise.reject(Object.assign(new Error("not found"), { status: 404 })),
+          getContent: () => {
+            return Promise.reject(Object.assign(new Error("not found"), { status: 404 }));
+          },
         },
       },
     },
@@ -411,7 +436,11 @@ void test("Branchkeeper revalidates the author and release branch before writing
     await runWorkflowJavaScript(step, {
       Buffer,
       context: { repo: { owner: "zemd", repo: "js" } },
-      core: { info: () => undefined },
+      core: {
+        info: () => {
+          return undefined;
+        },
+      },
       github: {
         graphql: () => {
           wrote = true;
@@ -419,8 +448,8 @@ void test("Branchkeeper revalidates the author and release branch before writing
         },
         rest: {
           pulls: {
-            get: () =>
-              Promise.resolve({
+            get: () => {
+              return Promise.resolve({
                 data: {
                   base: { ref: "main" },
                   head: {
@@ -432,7 +461,8 @@ void test("Branchkeeper revalidates the author and release branch before writing
                   state: "open",
                   user: { login: author },
                 },
-              }),
+              });
+            },
           },
           repos: {
             getContent: () => {
@@ -469,8 +499,9 @@ void test("Dependabot npm cooldowns match pnpm's release-age policy", () => {
 
   const cooldownDays = minimumReleaseAgeMinutes / 1440;
   const broadExclusions = yamlStringList(workspace, "minimumReleaseAgeExclude", 0).filter(
-    (selector) =>
-      selector.startsWith("@") ? selector.indexOf("@", 1) < 0 : !selector.includes("@"),
+    (selector) => {
+      return selector.startsWith("@") ? selector.indexOf("@", 1) < 0 : !selector.includes("@");
+    },
   );
   assert.deepStrictEqual(broadExclusions, ["@zemd/*"]);
   assert.match(workspace, /^ {2}- "@zemd\/\*"$/m);
@@ -517,14 +548,18 @@ void test("repository-local secret and editor defaults are hardened", () => {
 void test("every public package requests npm provenance", () => {
   for (const directory of [`${root}packages/`, `${root}http-clients/`]) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
+      if (!entry.isDirectory()) {
+        continue;
+      }
       const path = `${directory}${entry.name}/package.json`;
       const manifest = JSON.parse(readFileSync(path, "utf8")) as {
         name?: string;
         private?: boolean;
         publishConfig?: { provenance?: boolean };
       };
-      if (manifest.private === true) continue;
+      if (manifest.private === true) {
+        continue;
+      }
       assert.strictEqual(
         manifest.publishConfig?.provenance,
         true,
@@ -551,8 +586,12 @@ void test("examples pin the shared workflows through a replaceable placeholder",
     version: string;
   };
   const intents = readdirSync(`${root}.changeset/`)
-    .filter((file) => file.endsWith(".md") && file.toLowerCase() !== "readme.md")
-    .map((file) => ({ id: file, source: readFileSync(`${root}.changeset/${file}`, "utf8") }));
+    .filter((file) => {
+      return file.endsWith(".md") && file.toLowerCase() !== "readme.md";
+    })
+    .map((file) => {
+      return { id: file, source: readFileSync(`${root}.changeset/${file}`, "utf8") };
+    });
   const plannedVersion = planContractVersion(contract, intents)?.newVersion ?? contract.version;
   const expectedComment = `v${plannedVersion.split(".")[0]}`;
   assert.ok(examples.length > 0);
@@ -583,7 +622,9 @@ void test("every command the workflows invoke is registered in the CLI", () => {
 
   for (const file of yamlFiles(workflowsDir)) {
     for (const [, command] of read(workflowsDir, file).matchAll(INVOCATION)) {
-      if (command) invoked.add(command);
+      if (command) {
+        invoked.add(command);
+      }
     }
   }
 

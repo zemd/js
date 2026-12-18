@@ -3,7 +3,6 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-
 import {
   createPackageArtifact,
   publishSummary,
@@ -33,7 +32,9 @@ void test("creates and independently validates a package artifact", () => {
   fixture(({ artifact, root, workspace }) => {
     const manifest = createPackageArtifact({
       directory: artifact,
-      pack: (_packagePath, outputPath) => writeFileSync(outputPath, "tarball bytes"),
+      pack: (_packagePath, outputPath) => {
+        return writeFileSync(outputPath, "tarball bytes");
+      },
       root,
       workspace: [
         { name: "@acme/example", path: workspace, private: false, version: "1.2.3" },
@@ -52,7 +53,9 @@ void test("creates and independently validates a package artifact", () => {
 
     const validated = validatePackageArtifact({
       directory: artifact,
-      inspect: () => ({ name: "@acme/example", version: "1.2.3" }),
+      inspect: () => {
+        return { name: "@acme/example", version: "1.2.3" };
+      },
     });
     assert.deepStrictEqual(workspaceFromPackageArtifact(validated), [
       {
@@ -76,20 +79,22 @@ void test("rejects a tampered tarball", () => {
   fixture(({ artifact, root, workspace }) => {
     createPackageArtifact({
       directory: artifact,
-      pack: (_packagePath, outputPath) => writeFileSync(outputPath, "original"),
+      pack: (_packagePath, outputPath) => {
+        return writeFileSync(outputPath, "original");
+      },
       root,
       workspace: [{ name: "@acme/example", path: workspace, private: false, version: "1.2.3" }],
     });
     writeFileSync(join(artifact, "package-0000.tgz"), "tampered");
 
-    assert.throws(
-      () =>
-        validatePackageArtifact({
-          directory: artifact,
-          inspect: () => ({ name: "@acme/example", version: "1.2.3" }),
-        }),
-      /SHA-256 mismatch/,
-    );
+    assert.throws(() => {
+      return validatePackageArtifact({
+        directory: artifact,
+        inspect: () => {
+          return { name: "@acme/example", version: "1.2.3" };
+        },
+      });
+    }, /SHA-256 mismatch/);
   });
 });
 
@@ -97,18 +102,20 @@ void test("rejects package metadata that differs from the trusted manifest", () 
   fixture(({ artifact, root, workspace }) => {
     createPackageArtifact({
       directory: artifact,
-      pack: (_packagePath, outputPath) => writeFileSync(outputPath, "original"),
+      pack: (_packagePath, outputPath) => {
+        return writeFileSync(outputPath, "original");
+      },
       root,
       workspace: [{ name: "@acme/example", path: workspace, private: false, version: "1.2.3" }],
     });
 
-    assert.throws(
-      () =>
-        validatePackageArtifact({
-          directory: artifact,
-          inspect: () => ({ name: "@attacker/package", version: "9.9.9" }),
-        }),
-      /package metadata mismatch/,
-    );
+    assert.throws(() => {
+      return validatePackageArtifact({
+        directory: artifact,
+        inspect: () => {
+          return { name: "@attacker/package", version: "9.9.9" };
+        },
+      });
+    }, /package metadata mismatch/);
   });
 });

@@ -1,7 +1,6 @@
+import { stubEnvironment } from "@zemd/testing";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { stubEnvironment } from "@zemd/testing";
-
 import { apiFromEnv } from "./context.ts";
 
 void test("uses the REST and GraphQL endpoints provided by GitHub Actions", async (context) => {
@@ -12,18 +11,18 @@ void test("uses the REST and GraphQL endpoints provided by GitHub Actions", asyn
     GITHUB_GRAPHQL_URL: "https://github.example.com/api/graphql",
   });
 
-  const fetch = context.mock.method(
-    globalThis,
-    "fetch",
-    async () => new Response(JSON.stringify({}), { status: 200 }),
-  );
+  const fetch = context.mock.method(globalThis, "fetch", async () => {
+    return new Response(JSON.stringify({}), { status: 200 });
+  });
 
   const api = apiFromEnv();
   await api.request("/user", "GET");
   await api.graphql("query { viewer { login } }", {});
 
   assert.deepStrictEqual(
-    fetch.mock.calls.map((call) => call.arguments[0]),
+    fetch.mock.calls.map((call) => {
+      return call.arguments[0];
+    }),
     ["https://github.example.com/api/v3/user", "https://github.example.com/api/graphql"],
   );
 });

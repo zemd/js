@@ -6,23 +6,46 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { HttpClient } from "./index.ts";
+import { HttpClient, HttpError, RequestTransformer } from "./index.ts";
 
 void describe("HttpClient.make", () => {
-  void it("returns the supplied client unchanged for an empty transformer list", () => {
-    const client: HttpClient.Type = async () => new Response();
+  void it("wraps the supplied client even without transformers", async () => {
+    const response = new Response();
+    const client = HttpClient.make(Object.freeze([]), async () => {
+      return response;
+    });
 
-    assert.strictEqual(HttpClient.make(Object.freeze([]), client), client);
+    assert.strictEqual(await client("https://example.com"), response);
+    await assert.rejects(
+      HttpClient.make([], async () => {
+        throw new TypeError("offline");
+      })("https://example.com"),
+      (error: unknown) => {
+        return HttpError.is(error, "network");
+      },
+    );
   });
 
-  void it("uses global fetch when no client is supplied", async (context) => {
+  void it("uses global fetch wrapped by Transport when no client is supplied", async (context) => {
     const response = new Response("global");
-    const fetch = context.mock.method(globalThis, "fetch", async () => response);
+    const fetch = context.mock.method(globalThis, "fetch", async () => {
+      return response;
+    });
     const client = HttpClient.make([]);
 
-    assert.strictEqual(client, fetch);
+    assert.notStrictEqual(client, fetch);
     assert.strictEqual(await client("https://example.com"), response);
     assert.deepStrictEqual(fetch.mock.calls[0]?.arguments, ["https://example.com"]);
+  });
+
+  void it("classifies default client failures as HttpError", async (context) => {
+    context.mock.method(globalThis, "fetch", async () => {
+      throw new TypeError("offline");
+    });
+
+    await assert.rejects(HttpClient.make([])("https://example.com"), (error: unknown) => {
+      return HttpError.is(error, "network");
+    });
   });
 
   for (const input of [
@@ -33,8 +56,12 @@ void describe("HttpClient.make", () => {
     void it(`preserves ${typeof input === "string" ? "string" : input.constructor.name} inputs, options, and responses`, async (context) => {
       const init = Object.freeze({ credentials: "include" } as const);
       const response = new Response("unchanged");
-      const fetch = context.mock.fn(async (..._params: HttpClient.Params) => response);
-      const forward: HttpClient.Transformer = async (next, ...params) => next(...params);
+      const fetch = context.mock.fn(async (..._params: HttpClient.Params) => {
+        return response;
+      });
+      const forward: HttpClient.Transformer = async (next, ...params) => {
+        return next(...params);
+      };
 
       assert.strictEqual(await HttpClient.make([forward], fetch)(input, init), response);
       assert.strictEqual(fetch.mock.callCount(), 1);
@@ -77,29 +104,50 @@ void describe("HttpClient.make", () => {
 
   void it("allows a transformer to return without calling the rest of the chain", async (context) => {
     const response = new Response("local");
-    const nextTransformer = context.mock.fn<HttpClient.Transformer>(async (next, ...params) =>
-      next(...params),
+    const nextTransformer = context.mock.fn<HttpClient.Transformer>(async (next, ...params) => {
+      return next(...params);
+    });
+    const fetch = context.mock.fn(async () => {
+      return new Response("remote");
+    });
+    const client = HttpClient.make(
+      [
+        async () => {
+          return response;
+        },
+        nextTransformer,
+      ],
+      fetch,
     );
-    const fetch = context.mock.fn(async () => new Response("remote"));
-    const client = HttpClient.make([async () => response, nextTransformer], fetch);
 
     assert.strictEqual(await client("https://example.com"), response);
     assert.strictEqual(nextTransformer.mock.callCount(), 0);
     assert.strictEqual(fetch.mock.callCount(), 0);
   });
 
-  void it("propagates the original transport failure through transformers", async () => {
+  void it("classifies the transport failure before transformers see it", async () => {
     const failure = new TypeError("offline");
-    const client = HttpClient.make([async (next, ...params) => next(...params)], async () => {
-      throw failure;
-    });
+    const client = HttpClient.make(
+      [
+        async (next, ...params) => {
+          return next(...params);
+        },
+      ],
+      async () => {
+        throw failure;
+      },
+    );
 
-    await assert.rejects(client("https://example.com"), (error: unknown) => error === failure);
+    await assert.rejects(client("https://example.com"), (error: unknown) => {
+      return HttpError.is(error, "network") && error.cause.originalError === failure;
+    });
   });
 
   void it("rejects with a synchronous transformer failure without calling fetch", async (context) => {
     const failure = new Error("invalid configuration");
-    const fetch = context.mock.fn(async () => new Response());
+    const fetch = context.mock.fn(async () => {
+      return new Response();
+    });
     const client = HttpClient.make(
       [
         () => {
@@ -109,7 +157,30 @@ void describe("HttpClient.make", () => {
       fetch,
     );
 
-    await assert.rejects(client("https://example.com"), (error: unknown) => error === failure);
+    await assert.rejects(client("https://example.com"), (error: unknown) => {
+      return HttpError.is(error, "unexpected") && error.cause.originalError === failure;
+    });
     assert.strictEqual(fetch.mock.callCount(), 0);
+  });
+
+  void it("classifies transformer cancellations and invalid parameters", async () => {
+    const abort: HttpClient.Transformer = async () => {
+      throw new DOMException("stopped", "AbortError");
+    };
+    const setHeader = HttpClient.make([RequestTransformer.setHeader("X-Ok", "1")], async () => {
+      return new Response();
+    });
+
+    await assert.rejects(HttpClient.make([abort])("https://example.com"), (error: unknown) => {
+      return HttpError.is(error, "aborted");
+    });
+    await assert.rejects(
+      setHeader("https://example.com", { headers: { "Bad Name": "x" } }),
+      (error: unknown) => {
+        return (
+          HttpError.is(error, "invalidRequest") && error.cause.originalError instanceof TypeError
+        );
+      },
+    );
   });
 });

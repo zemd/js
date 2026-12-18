@@ -1,10 +1,10 @@
 /**
  * Compatibility aliases for the types defined by the HttpClient module.
  *
- * @module type
+ * @module legacy/type
  */
 
-import type * as HttpClient from "./HttpClient.ts";
+import type * as HttpClient from "../HttpClient.ts";
 
 /** @deprecated Use `HttpClient.Type` instead. */
 export type Fetch = HttpClient.Type;

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { compute_max_saturation } from "./compute_max_saturation.ts";
 
 void describe("compute_max_saturation", () => {

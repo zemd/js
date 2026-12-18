@@ -1,10 +1,11 @@
-import { parse } from "yaml";
-import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
-import type { OperationObject, ParameterObject, PathItemObject, Schema } from "@zemd/openapi";
-import { Project, VariableDeclarationKind } from "ts-morph";
 import { camelCase, pascalCase } from "change-case";
+import { readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Project, VariableDeclarationKind } from "ts-morph";
+import { parse } from "yaml";
+
+import type { OperationObject, ParameterObject, PathItemObject, Schema } from "@zemd/openapi";
 
 const __dirname = import.meta.dirname;
 
@@ -47,13 +48,7 @@ async function generateApi(data: Schema) {
 
   sourceFile.addImportDeclaration({
     moduleSpecifier: "@zemd/http-client",
-    namedImports: ["Fetcher", "RequestTransformer", "UrlTransformer"],
-  });
-
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: "@zemd/http-client",
-    namedImports: ["HttpClient"],
-    isTypeOnly: true,
+    namedImports: ["Body", "HttpClient", "RequestTransformer", "ResponseHandler", "UrlTransformer"],
   });
 
   if (!data.paths) {
@@ -184,7 +179,17 @@ async function generateApi(data: Schema) {
 
           writer
             .write(
-              `const fetcher = Fetcher.make([UrlTransformer.prependPath("${apiServerUrl}"), RequestTransformer.jsonContentType(), ...initialTransformers]);`,
+              `const api = HttpClient.make([UrlTransformer.baseUrl("${apiServerUrl}"), RequestTransformer.jsonContentType(), ...initialTransformers]);`,
+            )
+            .newLine();
+          // 2xx responses resolve to their JSON body; any other status rejects with an HttpError.
+          writer
+            .write(
+              `const request = async <T>(url: string, transformers: HttpClient.Transformer[]): Promise<T> => {
+                const handler = ResponseHandler.match({ "2xx": Body.json<T>() });
+                const { data } = await ResponseHandler.bind(HttpClient.make(transformers, api), handler)(url);
+                return data;
+              };`,
             )
             .newLine();
 
@@ -236,7 +241,7 @@ async function generateApi(data: Schema) {
                       }
                       writer
                         .write(
-                          `return fetcher<${operation.returnType}>(\`${operation.pathTemplate}\`, ${requiredTransformers})`,
+                          `return request<${operation.returnType}>(\`${operation.pathTemplate}\`, ${requiredTransformers})`,
                         )
                         .indent();
                     });

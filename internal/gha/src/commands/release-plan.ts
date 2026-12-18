@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
-
 import { parseWorkspacePackages } from "../pnpm.ts";
 import {
   createReleasePlanArtifact,
   releasePlanWorkspace,
   validateReleasePlanArtifact,
 } from "../release-plan.ts";
+
 import type { Command } from "./command.ts";
 
 const manifestVersion = (packagePath: string): string => {

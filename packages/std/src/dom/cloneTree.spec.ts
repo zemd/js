@@ -1,5 +1,5 @@
-import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test, type Page } from "playwright/test";
 
 const moduleSource: string = await readFile(new URL("../../dist/dom.mjs", import.meta.url), "utf8");

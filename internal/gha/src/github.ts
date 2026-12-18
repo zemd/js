@@ -94,20 +94,26 @@ export const createGitHubApi = (options: GitHubApiOptions): GitHubApi => {
     path: string,
     method: HttpMethod,
     body?: unknown,
-  ): Promise<GitHubResponse<T>> => requestUrl(`${apiUrl}${path}`, method, body);
+  ): Promise<GitHubResponse<T>> => {
+    return requestUrl(`${apiUrl}${path}`, method, body);
+  };
 
   const api: GitHubApi = {
     repository,
     request,
 
-    graphql: (query, variables) => requestUrl(graphqlUrl, "POST", { query, variables }),
+    graphql: (query, variables) => {
+      return requestUrl(graphqlUrl, "POST", { query, variables });
+    },
 
     tagExists: async (tag) => {
       const response = await request(
         `/repos/${repository}/git/ref/tags/${encodeURIComponent(tag)}`,
         "GET",
       );
-      if (response.status === 404) return false;
+      if (response.status === 404) {
+        return false;
+      }
       if (!response.ok) {
         throw new Error(`failed to check git tag "${tag}": GitHub returned ${response.status}`);
       }
@@ -119,7 +125,9 @@ export const createGitHubApi = (options: GitHubApiOptions): GitHubApi => {
         `/repos/${repository}/releases/tags/${encodeURIComponent(tag)}`,
         "GET",
       );
-      if (response.status === 404) return false;
+      if (response.status === 404) {
+        return false;
+      }
       if (!response.ok) {
         throw new Error(
           `failed to check GitHub release "${tag}": GitHub returned ${response.status}`,
@@ -128,10 +136,13 @@ export const createGitHubApi = (options: GitHubApiOptions): GitHubApi => {
       return true;
     },
 
-    createRef: (ref, sha) => request(`/repos/${repository}/git/refs`, "POST", { ref, sha }),
+    createRef: (ref, sha) => {
+      return request(`/repos/${repository}/git/refs`, "POST", { ref, sha });
+    },
 
-    updateRef: (ref, sha) =>
-      request(`/repos/${repository}/git/${ref}`, "PATCH", { sha, force: true }),
+    updateRef: (ref, sha) => {
+      return request(`/repos/${repository}/git/${ref}`, "PATCH", { sha, force: true });
+    },
 
     listReleases: async () => {
       const response = await request<readonly ReleaseSummary[]>(
@@ -159,8 +170,8 @@ export const createGitHubApi = (options: GitHubApiOptions): GitHubApi => {
       return (response.payload.body ?? "").trim();
     },
 
-    createRelease: (release) =>
-      request(`/repos/${repository}/releases`, "POST", {
+    createRelease: (release) => {
+      return request(`/repos/${repository}/releases`, "POST", {
         tag_name: release.tag,
         name: release.name,
         body: release.body,
@@ -169,7 +180,8 @@ export const createGitHubApi = (options: GitHubApiOptions): GitHubApi => {
         ...(release.targetCommitish === undefined
           ? {}
           : { target_commitish: release.targetCommitish }),
-      }),
+      });
+    },
 
     // Commits created through the API are signed with GitHub's own key, so they
     // show up as "Verified" instead of unsigned.

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { oklab_to_srgb } from "./oklab_to_srgb.ts";
 import { srgb_to_oklab } from "./srgb_to_oklab.ts";
 

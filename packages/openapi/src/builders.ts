@@ -1,4 +1,5 @@
 import { OpenSourceLicenses, type LicenseIdentifier } from "./licenses.ts";
+
 import type {
   LicenseObject,
   ParameterObject,

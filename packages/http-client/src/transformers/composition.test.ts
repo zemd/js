@@ -22,10 +22,10 @@ void describe("transformer composition", () => {
       metadata.push(request);
     };
     const transformers = [
-      UrlTransformer.prependPath("https://example.com"),
+      UrlTransformer.baseUrl("https://example.com"),
       UrlTransformer.appendQuery({ page: "1" }),
       RequestTransformer.setMethod("GET"),
-      Retry.make(1, 0),
+      Retry.make({ maxRetries: 1, delay: 0 }),
       RequestTransformer.appendHeader("Authorization", "Bearer secret"),
       RequestTransformer.jsonContentType(),
       Cache.make(),

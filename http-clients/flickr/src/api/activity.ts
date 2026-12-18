@@ -1,5 +1,6 @@
 import { RequestTransformer, UrlTransformer } from "@zemd/http-client";
 import { z } from "zod";
+import { QueryValueSchema } from "./query.ts";
 
 export const GetUserCommentsQuerySchema = z.object({
   per_page: z
@@ -29,7 +30,9 @@ export const userComments = (params: GetUserCommentsQuery) => {
     url: `/`,
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(GetUserCommentsQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        GetUserCommentsQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.activity.userComments" }),
     ],
   };
@@ -67,7 +70,7 @@ export const userPhotos = (params: GetUserPhotosQuery) => {
     url: `/`,
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(GetUserPhotosQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(GetUserPhotosQuerySchema.catchall(QueryValueSchema).parse(params)),
       UrlTransformer.appendQuery({ method: "flickr.activity.userPhotos" }),
     ],
   };

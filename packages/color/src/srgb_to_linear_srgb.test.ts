@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { srgb_to_linear_srgb } from "./srgb_to_linear_srgb.ts";
 
 void describe("srgb_to_linear_srgb", () => {

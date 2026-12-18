@@ -1,9 +1,7 @@
+import { oklch_to_srgb, srgb_to_oklch, type Lch, type RGB } from "@zemd/color";
+import { benchmark, formatBenchmarkResult, toBencherMetricFormat } from "@zemd/testing";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-import { benchmark, formatBenchmarkResult, toBencherMetricFormat } from "@zemd/testing";
-
-import { oklch_to_srgb, srgb_to_oklch, type Lch, type RGB } from "@zemd/color";
 
 const RGB_INPUTS: readonly RGB[] = [
   { r: 0, g: 0, b: 0 },

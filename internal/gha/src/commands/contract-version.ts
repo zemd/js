@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-
 import {
   planContractVersion,
   reconcileContractRelease,
@@ -8,6 +7,7 @@ import {
   type ContractVersionPlan,
 } from "../contract-version.ts";
 import { parseAppliedReleases } from "../pnpm.ts";
+
 import type { Command } from "./command.ts";
 
 interface PackageManifest {
@@ -37,18 +37,25 @@ const parseManifest = (source: string, path: string): PackageManifest => {
   };
 };
 
-const readIntents = (directory: string): readonly ChangeIntent[] =>
-  readdirSync(directory)
-    .filter((file) => file.endsWith(".md") && file.toLowerCase() !== "readme.md")
+const readIntents = (directory: string): readonly ChangeIntent[] => {
+  return readdirSync(directory)
+    .filter((file) => {
+      return file.endsWith(".md") && file.toLowerCase() !== "readme.md";
+    })
     .sort()
-    .map((file) => ({
-      id: basename(file, ".md"),
-      source: readFileSync(join(directory, file), "utf8"),
-    }));
+    .map((file) => {
+      return {
+        id: basename(file, ".md"),
+        source: readFileSync(join(directory, file), "utf8"),
+      };
+    });
+};
 
 const parsePlan = (source: string, path: string): ContractVersionPlan | undefined => {
   const value: unknown = JSON.parse(source);
-  if (value === null) return undefined;
+  if (value === null) {
+    return undefined;
+  }
   if (typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${path}: expected a contract version plan or null`);
   }
@@ -61,7 +68,9 @@ const parsePlan = (source: string, path: string): ContractVersionPlan | undefine
     typeof plan["newVersion"] !== "string" ||
     (bump !== "major" && bump !== "minor" && bump !== "patch") ||
     !Array.isArray(plan["intentIds"]) ||
-    !plan["intentIds"].every((id) => typeof id === "string")
+    !plan["intentIds"].every((id) => {
+      return typeof id === "string";
+    })
   ) {
     throw new Error(`${path}: invalid contract version plan`);
   }
@@ -87,7 +96,9 @@ const prepare = (packagePath: string, intentsDirectory: string, statePath: strin
 
 const finalize = (statePath: string, releasesPath: string): void => {
   const plan = parsePlan(readFileSync(statePath, "utf8"), statePath);
-  if (!plan) return;
+  if (!plan) {
+    return;
+  }
 
   const releases = parseAppliedReleases(readFileSync(releasesPath, "utf8"));
   writeFileSync(

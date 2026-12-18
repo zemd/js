@@ -1,5 +1,6 @@
-import type { GamutCusp, GamutLine, HueDirection } from "./schema/index.ts";
 import { find_cusp } from "./find_cusp.ts";
+
+import type { GamutCusp, GamutLine, HueDirection } from "./schema/index.ts";
 
 export type GamutIntersectionInput = {
   direction: HueDirection;

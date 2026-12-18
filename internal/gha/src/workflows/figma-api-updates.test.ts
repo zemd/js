@@ -1,24 +1,33 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-
 import { read, usesAction, workflowJob, workflowStep, workflowsDir } from "../testing/workflows.ts";
 
 const workflowJavaScript = (step: string): string => {
   const lines = step.split("\n");
-  const marker = lines.findIndex((line) => line.trim() === "script: |");
-  if (marker < 0) throw new Error("Workflow step does not contain an inline script");
+  const marker = lines.findIndex((line) => {
+    return line.trim() === "script: |";
+  });
+  if (marker < 0) {
+    throw new Error("Workflow step does not contain an inline script");
+  }
 
   const markerLine = lines[marker];
-  if (markerLine === undefined) throw new Error("Workflow script marker is missing");
+  if (markerLine === undefined) {
+    throw new Error("Workflow script marker is missing");
+  }
   const indentation = markerLine.length - markerLine.trimStart().length + 2;
   const prefix = " ".repeat(indentation);
 
   return lines
     .slice(marker + 1)
     .map((line) => {
-      if (line.length === 0) return "";
-      if (!line.startsWith(prefix)) throw new Error("Workflow script indentation is invalid");
+      if (line.length === 0) {
+        return "";
+      }
+      if (!line.startsWith(prefix)) {
+        throw new Error("Workflow script indentation is invalid");
+      }
       return line.slice(indentation);
     })
     .join("\n");
@@ -96,8 +105,9 @@ void test("the Figma detector requires an exact dependency version change", asyn
   const baseSha = "a".repeat(40);
   const headSha = "b".repeat(40);
   const manifestPath = "http-clients/figma/package.json";
-  const manifest = (version: string): string =>
-    JSON.stringify({ dependencies: { "@figma/rest-api-spec": version } });
+  const manifest = (version: string): string => {
+    return JSON.stringify({ dependencies: { "@figma/rest-api-spec": version } });
+  };
 
   const detect = async ({
     before = "0.41.0",
@@ -135,17 +145,26 @@ void test("the Figma detector requires an exact dependency version change", asyn
         repo: { owner: "zemd", repo: "js" },
       },
       core: {
-        info: () => undefined,
-        notice: () => undefined,
-        setOutput: (name: string, value: string) => outputs.set(name, value),
+        info: () => {
+          return undefined;
+        },
+        notice: () => {
+          return undefined;
+        },
+        setOutput: (name: string, value: string) => {
+          return outputs.set(name, value);
+        },
       },
       github: {
-        paginate: () =>
-          Promise.resolve(manifestChanged ? [{ filename: manifestPath, status: "modified" }] : []),
+        paginate: () => {
+          return Promise.resolve(
+            manifestChanged ? [{ filename: manifestPath, status: "modified" }] : [],
+          );
+        },
         rest: {
           pulls: {
-            get: () =>
-              Promise.resolve({
+            get: () => {
+              return Promise.resolve({
                 data: {
                   base: { ref: baseRef, sha: baseSha },
                   head: {
@@ -157,19 +176,23 @@ void test("the Figma detector requires an exact dependency version change", asyn
                   state,
                   user: { login: author },
                 },
-              }),
-            listFiles: () => Promise.resolve(),
+              });
+            },
+            listFiles: () => {
+              return Promise.resolve();
+            },
           },
           repos: {
-            getContent: ({ ref }: { ref: string }) =>
-              Promise.resolve({
+            getContent: ({ ref }: { ref: string }) => {
+              return Promise.resolve({
                 data: {
                   content: Buffer.from(
                     ref === baseSha ? manifest(before) : manifest(after),
                   ).toString("base64"),
                   type: "file",
                 },
-              }),
+              });
+            },
           },
         },
       },
@@ -206,24 +229,29 @@ void test("Branchkeeper atomically commits generated Figma files and release int
     Buffer,
     context: { repo: { owner: "zemd", repo: "js" } },
     core: {
-      info: () => undefined,
-      notice: () => undefined,
+      info: () => {
+        return undefined;
+      },
+      notice: () => {
+        return undefined;
+      },
     },
     github: {
       graphql: (_mutation: string, variables: { input: unknown }) => {
         mutationInput = variables.input;
         return Promise.resolve({ createCommitOnBranch: { commit: { oid: "c".repeat(40) } } });
       },
-      paginate: () =>
-        Promise.resolve(
+      paginate: () => {
+        return Promise.resolve(
           existingChangeset === undefined
             ? []
             : [{ filename: existingChangeset.path, status: "added" }],
-        ),
+        );
+      },
       rest: {
         pulls: {
-          get: () =>
-            Promise.resolve({
+          get: () => {
+            return Promise.resolve({
               data: {
                 base: { ref: "main", sha: baseSha },
                 head: {
@@ -235,8 +263,11 @@ void test("Branchkeeper atomically commits generated Figma files and release int
                 state: "open",
                 user: { login: "dependabot[bot]" },
               },
-            }),
-          listFiles: () => Promise.resolve(),
+            });
+          },
+          listFiles: () => {
+            return Promise.resolve();
+          },
         },
         repos: {
           getContent: ({ path, ref }: { path: string; ref: string }) => {
@@ -273,7 +304,11 @@ void test("Branchkeeper atomically commits generated Figma files and release int
     },
     require: (specifier: string) => {
       assert.strictEqual(specifier, "node:fs");
-      return { readFileSync: () => payload };
+      return {
+        readFileSync: () => {
+          return payload;
+        },
+      };
     },
   };
 

@@ -1,5 +1,4 @@
 import { readFileSync, writeFileSync } from "node:fs";
-
 import {
   createPackageArtifact,
   parsePackageArtifactManifest,
@@ -9,6 +8,7 @@ import {
   workspaceFromPackageArtifact,
 } from "../package-artifact.ts";
 import { parseWorkspacePackages } from "../pnpm.ts";
+
 import type { Command } from "./command.ts";
 
 const writeExclusiveJson = (path: string, value: unknown): void => {

@@ -18,9 +18,31 @@ pnpm add @zemd/flickr-rest-api
 ```ts
 import { flickr } from "@zemd/flickr-rest-api";
 
-const client = figma("your-flickr-token");
-const response = await client.photosets.getPhotos({ ... params ... });
-console.log(await response.json());
+const client = flickr("your-flickr-api-key");
+const photos = await client.photosets.getPhotos({ ... params ... });
+console.log(photos);
+```
+
+`opts.url` must be an absolute URL; endpoint paths are resolved against it with
+`UrlTransformer.baseUrl` from `@zemd/http-client`.
+
+### Errors
+
+Flickr reports API failures inside 200 responses (`stat: "fail"`), so those bodies are returned
+as data. Non-2xx responses and transport failures reject with a native `Error` whose `cause` is
+an `@zemd/http-client` `HttpError`:
+
+```ts
+import { HttpError } from "@zemd/http-client";
+
+try {
+  await client.photosets.getList({});
+} catch (error) {
+  if (HttpError.is(error, "status")) {
+    console.error(error.cause.status, error.cause.body);
+  }
+  throw error;
+}
 ```
 
 ## Implemented API Methods

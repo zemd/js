@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import {
   nextReleaseTag,
   previousReleaseTag,
@@ -11,16 +10,20 @@ import { fakeGitHub } from "./testing/fake-github.ts";
 
 const SHA = "b".repeat(40);
 const NOW = new Date("2026-08-05T09:41:07.000Z");
-const manifest = (...packages: Array<{ name: string; version: string }>) => ({
-  packages: packages.map(({ name, version }, index) => ({
-    changelog: "",
-    file: `package-${String(index).padStart(4, "0")}.tgz`,
-    name,
-    path: `packages/${index}`,
-    sha256: "a".repeat(64),
-    version,
-  })),
-});
+const manifest = (...packages: Array<{ name: string; version: string }>) => {
+  return {
+    packages: packages.map(({ name, version }, index) => {
+      return {
+        changelog: "",
+        file: `package-${String(index).padStart(4, "0")}.tgz`,
+        name,
+        path: `packages/${index}`,
+        sha256: "a".repeat(64),
+        version,
+      };
+    }),
+  };
+};
 
 void test("renders one npm link and one changelog block per package", () => {
   const body = renderCombinedReleaseBody({
@@ -109,7 +112,9 @@ void test("tags every submitted package and creates one combined release", async
   });
 
   assert.deepStrictEqual(
-    github.createdRefs.map((entry) => entry.ref),
+    github.createdRefs.map((entry) => {
+      return entry.ref;
+    }),
     ["refs/tags/@acme/one@1.0.0", "refs/tags/@acme/staged@3.0.0", "refs/tags/@acme/two@2.0.0"],
   );
   assert.strictEqual(github.createdReleases[0]?.tag, "release-2026-08-05-0941");

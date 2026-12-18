@@ -1,25 +1,25 @@
 /**
  * Compatibility exports for the shared fetch mock and its types.
  *
- * @module fetchMock
+ * @module legacy/fetchMock
  */
 
 import * as FetchMock from "./mock/FetchMock.ts";
 
-/** @deprecated Use `FetchMock.fetch` instead. */
+/** @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. */
 export const fetchMock: typeof FetchMock.fetch = FetchMock.fetch;
 
-/** @deprecated Use `FetchMock.register` instead. */
+/** @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. */
 export const addEndpointMock: typeof FetchMock.register = FetchMock.register;
 
-/** @deprecated Use `FetchMock.clear` instead. */
+/** @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. */
 export const clearEndpointMocks: typeof FetchMock.clear = FetchMock.clear;
 
-/** @deprecated Use `FetchMock.Pathname` instead. */
+/** @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. */
 export type TMockPathname = FetchMock.Pathname;
 
-/** @deprecated Use `FetchMock.Method` instead. */
+/** @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. */
 export type TMockMethod = FetchMock.Method;
 
-/** @deprecated Use `FetchMock.Implementation` instead. */
+/** @deprecated Pass a fetch-compatible stub to `HttpClient.make` instead. */
 export type TMockImplementation = FetchMock.Implementation;

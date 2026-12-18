@@ -1,6 +1,7 @@
 import { isPublicWorkspacePackage } from "./pnpm.ts";
-import type { PublishedPackage, WorkspacePackage } from "./pnpm.ts";
 import { packageReleaseTag } from "./release-tags.ts";
+
+import type { PublishedPackage, WorkspacePackage } from "./pnpm.ts";
 
 export type NpmPublishingMode = "direct" | "mixed" | "none" | "staged";
 
@@ -25,7 +26,9 @@ export type RegistryRequest = (
 
 const packageUrl = (registryUrl: string, packageName: string): URL => {
   const registry = new URL(registryUrl);
-  if (!registry.pathname.endsWith("/")) registry.pathname += "/";
+  if (!registry.pathname.endsWith("/")) {
+    registry.pathname += "/";
+  }
   const encodedName = encodeURIComponent(packageName).replace(/^%40/, "@");
 
   return new URL(encodedName, registry);
@@ -40,7 +43,9 @@ export const packageExistsOnRegistry = async (
     headers: { accept: "application/vnd.npm.install-v1+json" },
   });
 
-  if (response.status === 404) return false;
+  if (response.status === 404) {
+    return false;
+  }
   if (!response.ok) {
     const status = response.statusText
       ? `${response.status} ${response.statusText}`
@@ -59,31 +64,57 @@ export const planNpmPublishing = async (
 ): Promise<NpmPublishingPlan> => {
   const publicPackages = workspace.filter(isPublicWorkspacePackage);
   const submissionState = await Promise.all(
-    publicPackages.map(async (workspacePackage) => ({
-      workspacePackage,
-      submitted: await releaseTagExists(
-        packageReleaseTag(workspacePackage.name, workspacePackage.version),
-      ),
-    })),
+    publicPackages.map(async (workspacePackage) => {
+      return {
+        workspacePackage,
+        submitted: await releaseTagExists(
+          packageReleaseTag(workspacePackage.name, workspacePackage.version),
+        ),
+      };
+    }),
   );
   const previouslySubmittedPackages = submissionState
-    .filter(({ submitted }) => submitted)
-    .map(({ workspacePackage: { name, version } }) => ({ name, version }));
+    .filter(({ submitted }) => {
+      return submitted;
+    })
+    .map(({ workspacePackage: { name, version } }) => {
+      return { name, version };
+    });
   const pendingPackages = submissionState
-    .filter(({ submitted }) => !submitted)
-    .map(({ workspacePackage }) => workspacePackage);
+    .filter(({ submitted }) => {
+      return !submitted;
+    })
+    .map(({ workspacePackage }) => {
+      return workspacePackage;
+    });
   const existence = await Promise.all(
-    pendingPackages.map(async (workspacePackage) => ({
-      name: workspacePackage.name,
-      exists: await packageExists(workspacePackage.name),
-    })),
+    pendingPackages.map(async (workspacePackage) => {
+      return {
+        name: workspacePackage.name,
+        exists: await packageExists(workspacePackage.name),
+      };
+    }),
   );
-  const firstReleasePackages = existence.filter(({ exists }) => !exists).map(({ name }) => name);
+  const firstReleasePackages = existence
+    .filter(({ exists }) => {
+      return !exists;
+    })
+    .map(({ name }) => {
+      return name;
+    });
   const directPackages = stagedPublishing
     ? firstReleasePackages
-    : existence.map(({ name }) => name);
+    : existence.map(({ name }) => {
+        return name;
+      });
   const stagedPackages = stagedPublishing
-    ? existence.filter(({ exists }) => exists).map(({ name }) => name)
+    ? existence
+        .filter(({ exists }) => {
+          return exists;
+        })
+        .map(({ name }) => {
+          return name;
+        })
     : [];
 
   let mode: NpmPublishingMode;

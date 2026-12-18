@@ -4,34 +4,15 @@
  * @module transformers/Debug
  */
 
+import * as Redact from "../internal/Redact.ts";
+import * as RequestParams from "../internal/RequestParams.ts";
+
 import type * as HttpClient from "../HttpClient.ts";
 
-const SENSITIVE_FIELD =
-  /(?:^|[-_.])(api[-_.]?key|auth(?:orization)?|cookie|credential|jwt|key|password|secret|session|sig(?:nature)?|token)(?:$|[-_.])/i;
-const REDACTED = "[REDACTED]";
-
-const redactUrl = (input: string): string => {
-  const absolute = URL.canParse(input);
-  const url = new URL(input, absolute ? undefined : "https://debug.invalid");
-  if (url.username) url.username = REDACTED;
-  if (url.password) url.password = REDACTED;
-  for (const key of url.searchParams.keys()) {
-    if (SENSITIVE_FIELD.test(key)) url.searchParams.set(key, REDACTED);
-  }
-  if (url.hash.includes("=")) {
-    const fragment = new URLSearchParams(url.hash.slice(1));
-    for (const key of fragment.keys()) {
-      if (SENSITIVE_FIELD.test(key)) fragment.set(key, REDACTED);
-    }
-    url.hash = fragment.toString();
-  }
-  return absolute ? url.toString() : `${url.pathname}${url.search}${url.hash}`;
-};
-
-const redactHeaders = (headers: HeadersInit | undefined): Readonly<Record<string, string>> => {
+const redactHeaders = (headers: Headers): Readonly<Record<string, string>> => {
   const redacted: Record<string, string> = {};
-  for (const [key, value] of new Headers(headers).entries()) {
-    redacted[key] = SENSITIVE_FIELD.test(key) ? REDACTED : value;
+  for (const [key, value] of headers.entries()) {
+    redacted[key] = Redact.SENSITIVE_FIELD.test(key) ? Redact.REDACTED : value;
   }
   return redacted;
 };
@@ -56,15 +37,11 @@ export interface RequestMetadata {
 export type Logger = (request: RequestMetadata) => void;
 
 const getRequestMetadata = ([input, init]: HttpClient.Params): RequestMetadata => {
-  const request = input instanceof Request ? input : undefined;
-  const url = input instanceof Request ? input.url : input instanceof URL ? input.href : input;
   return {
-    bodyPresent:
-      (init?.body !== undefined && init.body !== null) ||
-      (request !== undefined && request.body !== null),
-    headers: redactHeaders(init?.headers ?? request?.headers),
-    method: init?.method ?? request?.method ?? "GET",
-    url: redactUrl(url),
+    bodyPresent: RequestParams.body(input, init) !== undefined,
+    headers: redactHeaders(RequestParams.headers(input, init)),
+    method: RequestParams.method(input, init),
+    url: Redact.url(RequestParams.url(input)),
   };
 };
 
@@ -90,7 +67,7 @@ const consoleDebug: Logger = (request) => {
  * ```
  */
 export const make = (logger: Logger = consoleDebug): HttpClient.Transformer => {
-  return async (fetchFn: HttpClient.Type, ...params: HttpClient.Params) => {
+  return async (fetchFn, ...params) => {
     logger(getRequestMetadata(params));
     return fetchFn(...params);
   };

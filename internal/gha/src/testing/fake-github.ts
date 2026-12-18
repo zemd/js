@@ -41,9 +41,17 @@ export const fakeGitHub = (options: FakeGitHubOptions = {}): FakeGitHub => {
     request: unsupported,
     graphql: unsupported,
 
-    tagExists: (tag) => Promise.resolve(tags.has(tag)),
+    tagExists: (tag) => {
+      return Promise.resolve(tags.has(tag));
+    },
 
-    releaseExists: (tag) => Promise.resolve(releases.some((release) => release.tag_name === tag)),
+    releaseExists: (tag) => {
+      return Promise.resolve(
+        releases.some((release) => {
+          return release.tag_name === tag;
+        }),
+      );
+    },
 
     createRef: (ref, sha) => {
       const tag = ref.replace(/^refs\/tags\//, "");
@@ -51,7 +59,9 @@ export const fakeGitHub = (options: FakeGitHubOptions = {}): FakeGitHub => {
         return Promise.resolve({ ok: false, status: 422, payload: { message: "already exists" } });
       }
       createdRefs.push({ ref, sha });
-      if (ref.startsWith("refs/tags/")) tags.add(tag);
+      if (ref.startsWith("refs/tags/")) {
+        tags.add(tag);
+      }
       return Promise.resolve({ ok: true, status: 201, payload: {} });
     },
 
@@ -65,9 +75,13 @@ export const fakeGitHub = (options: FakeGitHubOptions = {}): FakeGitHub => {
       return Promise.resolve({ ok: true, status: 200, payload: {} });
     },
 
-    listReleases: () => Promise.resolve(releases),
+    listReleases: () => {
+      return Promise.resolve(releases);
+    },
 
-    generateNotes: () => Promise.resolve(options.notes ?? ""),
+    generateNotes: () => {
+      return Promise.resolve(options.notes ?? "");
+    },
 
     createRelease: (release) => {
       if (options.refuseReleaseCreation || releaseCreationFailures > 0) {
@@ -79,7 +93,9 @@ export const fakeGitHub = (options: FakeGitHubOptions = {}): FakeGitHub => {
       return Promise.resolve({ ok: true, status: 201, payload: {} });
     },
 
-    createCommitOnBranch: () => Promise.resolve("commit-oid"),
+    createCommitOnBranch: () => {
+      return Promise.resolve("commit-oid");
+    },
   };
 
   return { api, tags, createdRefs, updatedRefs, createdReleases };

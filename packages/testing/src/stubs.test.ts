@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { stubEnvironment } from "./stubs.ts";
 
 void test("stubEnvironment restores existing and missing variables", (context) => {

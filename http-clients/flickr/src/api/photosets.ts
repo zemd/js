@@ -1,5 +1,6 @@
 import { RequestTransformer, UrlTransformer } from "@zemd/http-client";
 import { z } from "zod";
+import { QueryValueSchema } from "./query.ts";
 
 const PRIVACY_FILTER_PUBLIC_PHOTOS = "1";
 const PRIVACY_FILTER_PRIVATE_FRIENDS = "2";
@@ -63,7 +64,7 @@ export const getPhotos = (params: GetPhotosQuery) => {
     url: `/`,
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(GetPhotosQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(GetPhotosQuerySchema.catchall(QueryValueSchema).parse(params)),
       UrlTransformer.appendQuery({ method: "flickr.photosets.getPhotos" }),
     ],
   };
@@ -84,7 +85,7 @@ export const addPhoto = (params: AddPhotoQuery) => {
     url: `/`,
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(AddPhotoQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(AddPhotoQuerySchema.catchall(QueryValueSchema).parse(params)),
       UrlTransformer.appendQuery({ method: "flickr.photosets.addPhoto" }),
     ],
   };
@@ -113,7 +114,9 @@ export const createPhotoset = (params: CreateQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(CreatePhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        CreatePhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.create" }),
     ],
   };
@@ -135,7 +138,9 @@ export const deletePhotoset = (params: DeletePhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(DeletePhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        DeletePhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.delete" }),
     ],
   };
@@ -157,7 +162,9 @@ export const editMeta = (params: EditMetaPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("POST"),
-      UrlTransformer.appendQuery(EditMetaPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        EditMetaPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.editMeta" }),
     ],
   };
@@ -189,7 +196,9 @@ export const editPhotos = (params: EditPhotosPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("POST"),
-      UrlTransformer.appendQuery(EditPhotosPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        EditPhotosPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.editPhotos" }),
     ],
   };
@@ -212,7 +221,9 @@ export const getContext = (params: GetContextPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(GetContextPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        GetContextPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.getContext" }),
     ],
   };
@@ -233,7 +244,9 @@ export const getInfo = (params: GetInfoPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(GetInfoPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        GetInfoPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.getInfo" }),
     ],
   };
@@ -292,7 +305,9 @@ export const getList = (params: GetListPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("GET"),
-      UrlTransformer.appendQuery(GetListPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        GetListPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.getList" }),
     ],
   };
@@ -316,7 +331,9 @@ export const orderSets = (params: OrderSetsPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("POST"),
-      UrlTransformer.appendQuery(OrderSetsPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        OrderSetsPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.orderSets" }),
     ],
   };
@@ -337,7 +354,9 @@ export const removePhoto = (params: RemovePhotoPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("POST"),
-      UrlTransformer.appendQuery(RemovePhotoPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        RemovePhotoPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.removePhoto" }),
     ],
   };
@@ -360,7 +379,9 @@ export const removePhotos = (params: RemovePhotosPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("POST"),
-      UrlTransformer.appendQuery(RemovePhotosPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        RemovePhotosPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.removePhotos" }),
     ],
   };
@@ -386,7 +407,9 @@ export const reorderPhotos = (params: ReorderPhotosPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("POST"),
-      UrlTransformer.appendQuery(ReorderPhotosPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        ReorderPhotosPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.reorderPhotos" }),
     ],
   };
@@ -406,7 +429,9 @@ export const setPrimaryPhoto = (params: SetPrimaryPhotoPhotosetQuery) => {
     url: "/",
     transformers: [
       RequestTransformer.setMethod("POST"),
-      UrlTransformer.appendQuery(SetPrimaryPhotoPhotosetQuerySchema.passthrough().parse(params)),
+      UrlTransformer.appendQuery(
+        SetPrimaryPhotoPhotosetQuerySchema.catchall(QueryValueSchema).parse(params),
+      ),
       UrlTransformer.appendQuery({ method: "flickr.photosets.setPrimaryPhoto" }),
     ],
   };

@@ -11,7 +11,6 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-
 import {
   collectChanges,
   createSignedCommit,
@@ -24,7 +23,9 @@ const SHA = "a".repeat(40);
 
 const gitStub = (status: string): GitRunner => {
   return (args) => {
-    if (args[0] === "status") return status;
+    if (args[0] === "status") {
+      return status;
+    }
     throw new Error(`unexpected git ${args.join(" ")}`);
   };
 };
@@ -56,7 +57,9 @@ void test("collects only expected modified and generated release files", () => {
     });
 
     assert.deepStrictEqual(
-      changes.additions.map(({ path }) => path),
+      changes.additions.map(({ path }) => {
+        return path;
+      }),
       ["packages/a/package.json", "packages/a/CHANGELOG.md", "pnpm-lock.yaml"],
     );
     assert.deepStrictEqual(changes.deletions, [{ path: ".changeset/old-intent.md" }]);

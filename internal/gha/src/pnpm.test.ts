@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { parseAppliedReleases, parsePublishSummary, parseWorkspacePackages } from "./pnpm.ts";
 
 void test("parses the applied releases pnpm reports", () => {
@@ -14,14 +13,15 @@ void test("parses the applied releases pnpm reports", () => {
 });
 
 void test("names the offending field when pnpm's release shape changes", () => {
-  assert.throws(
-    () => parseAppliedReleases(JSON.stringify([{ name: "example", currentVersion: 1 }])),
-    /pnpm version -r --json\[0\]: expected "currentVersion" to be a string, got 1/,
-  );
+  assert.throws(() => {
+    return parseAppliedReleases(JSON.stringify([{ name: "example", currentVersion: 1 }]));
+  }, /pnpm version -r --json\[0\]: expected "currentVersion" to be a string, got 1/);
 });
 
 void test("rejects a non-array release payload", () => {
-  assert.throws(() => parseAppliedReleases(JSON.stringify({})), /expected an array/);
+  assert.throws(() => {
+    return parseAppliedReleases(JSON.stringify({}));
+  }, /expected an array/);
 });
 
 void test("normalises the private flag on workspace packages", () => {
@@ -61,13 +61,11 @@ void test("accepts private workspace packages without a version", () => {
 });
 
 void test("requires public workspace packages to have a version", () => {
-  assert.throws(
-    () =>
-      parseWorkspacePackages(
-        JSON.stringify([{ name: "@zemd/public", path: "/repo/packages/public" }]),
-      ),
-    /pnpm list -r --json\[0\]: expected "version" to be a string, got undefined/,
-  );
+  assert.throws(() => {
+    return parseWorkspacePackages(
+      JSON.stringify([{ name: "@zemd/public", path: "/repo/packages/public" }]),
+    );
+  }, /pnpm list -r --json\[0\]: expected "version" to be a string, got undefined/);
 });
 
 void test("treats a publish summary without published packages as empty", () => {

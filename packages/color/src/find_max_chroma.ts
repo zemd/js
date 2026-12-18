@@ -1,6 +1,7 @@
-import type { MaxChroma } from "./schema/index.ts";
-import { find_gamut_intersection } from "./find_gamut_intersection.ts";
 import { clamp } from "@zemd/std-modules/math";
+import { find_gamut_intersection } from "./find_gamut_intersection.ts";
+
+import type { MaxChroma } from "./schema/index.ts";
 
 const eps = 0.0001;
 export const find_max_chroma = (color: MaxChroma): number => {

@@ -53,10 +53,12 @@ const asString = (source: Record<string, unknown>, key: string, context: string)
 
 export const isPublicWorkspacePackage = (
   workspacePackage: WorkspacePackage,
-): workspacePackage is PublicWorkspacePackage => !workspacePackage.private;
+): workspacePackage is PublicWorkspacePackage => {
+  return !workspacePackage.private;
+};
 
-export const parseAppliedReleases = (json: string): readonly AppliedRelease[] =>
-  asArray(JSON.parse(json), "pnpm version -r --json").map((entry, index) => {
+export const parseAppliedReleases = (json: string): readonly AppliedRelease[] => {
+  return asArray(JSON.parse(json), "pnpm version -r --json").map((entry, index) => {
     const context = `pnpm version -r --json[${index}]`;
     const record = asRecord(entry, context);
     return {
@@ -65,9 +67,10 @@ export const parseAppliedReleases = (json: string): readonly AppliedRelease[] =>
       newVersion: asString(record, "newVersion", context),
     };
   });
+};
 
-export const parseWorkspacePackages = (json: string): readonly WorkspacePackage[] =>
-  asArray(JSON.parse(json), "pnpm list -r --json").map((entry, index) => {
+export const parseWorkspacePackages = (json: string): readonly WorkspacePackage[] => {
+  return asArray(JSON.parse(json), "pnpm list -r --json").map((entry, index) => {
     const context = `pnpm list -r --json[${index}]`;
     const record = asRecord(entry, context);
     const name = asString(record, "name", context);
@@ -85,11 +88,14 @@ export const parseWorkspacePackages = (json: string): readonly WorkspacePackage[
       private: isPrivate,
     };
   });
+};
 
 export const parsePublishSummary = (json: string): readonly PublishedPackage[] => {
   const summary = asRecord(JSON.parse(json), "pnpm publish --report-summary");
   const published = summary["publishedPackages"];
-  if (published === undefined) return [];
+  if (published === undefined) {
+    return [];
+  }
 
   return asArray(published, "pnpm publish --report-summary.publishedPackages").map(
     (entry, index) => {

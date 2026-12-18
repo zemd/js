@@ -1,24 +1,33 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-
 import { read, usesAction, workflowJob, workflowStep, workflowsDir } from "../testing/workflows.ts";
 
 const workflowJavaScript = (step: string): string => {
   const lines = step.split("\n");
-  const marker = lines.findIndex((line) => line.trim() === "script: |");
-  if (marker < 0) throw new Error("Workflow step does not contain an inline script");
+  const marker = lines.findIndex((line) => {
+    return line.trim() === "script: |";
+  });
+  if (marker < 0) {
+    throw new Error("Workflow step does not contain an inline script");
+  }
 
   const markerLine = lines[marker];
-  if (markerLine === undefined) throw new Error("Workflow script marker is missing");
+  if (markerLine === undefined) {
+    throw new Error("Workflow script marker is missing");
+  }
   const indentation = markerLine.length - markerLine.trimStart().length + 2;
   const prefix = " ".repeat(indentation);
 
   return lines
     .slice(marker + 1)
     .map((line) => {
-      if (line.length === 0) return "";
-      if (!line.startsWith(prefix)) throw new Error("Workflow script indentation is invalid");
+      if (line.length === 0) {
+        return "";
+      }
+      if (!line.startsWith(prefix)) {
+        throw new Error("Workflow script indentation is invalid");
+      }
       return line.slice(indentation);
     })
     .join("\n");
@@ -95,8 +104,9 @@ void test("the oxfmt detector requires an exact root dependency version change",
   const baseSha = "a".repeat(40);
   const headSha = "b".repeat(40);
   const manifestPath = "package.json";
-  const manifest = (version: string): string =>
-    JSON.stringify({ devDependencies: { oxfmt: version } });
+  const manifest = (version: string): string => {
+    return JSON.stringify({ devDependencies: { oxfmt: version } });
+  };
 
   const detect = async ({
     before = "0.63.0",
@@ -134,17 +144,26 @@ void test("the oxfmt detector requires an exact root dependency version change",
         repo: { owner: "zemd", repo: "js" },
       },
       core: {
-        info: () => undefined,
-        notice: () => undefined,
-        setOutput: (name: string, value: string) => outputs.set(name, value),
+        info: () => {
+          return undefined;
+        },
+        notice: () => {
+          return undefined;
+        },
+        setOutput: (name: string, value: string) => {
+          return outputs.set(name, value);
+        },
       },
       github: {
-        paginate: () =>
-          Promise.resolve(manifestChanged ? [{ filename: manifestPath, status: "modified" }] : []),
+        paginate: () => {
+          return Promise.resolve(
+            manifestChanged ? [{ filename: manifestPath, status: "modified" }] : [],
+          );
+        },
         rest: {
           pulls: {
-            get: () =>
-              Promise.resolve({
+            get: () => {
+              return Promise.resolve({
                 data: {
                   base: { ref: baseRef, sha: baseSha },
                   head: {
@@ -156,19 +175,23 @@ void test("the oxfmt detector requires an exact root dependency version change",
                   state,
                   user: { login: author },
                 },
-              }),
-            listFiles: () => Promise.resolve(),
+              });
+            },
+            listFiles: () => {
+              return Promise.resolve();
+            },
           },
           repos: {
-            getContent: ({ ref }: { ref: string }) =>
-              Promise.resolve({
+            getContent: ({ ref }: { ref: string }) => {
+              return Promise.resolve({
                 data: {
                   content: Buffer.from(
                     ref === baseSha ? manifest(before) : manifest(after),
                   ).toString("base64"),
                   type: "file",
                 },
-              }),
+              });
+            },
           },
         },
       },
@@ -204,8 +227,12 @@ void test("Branchkeeper commits only the formatted files", async () => {
     Buffer,
     context: { repo: { owner: "zemd", repo: "js" } },
     core: {
-      info: () => undefined,
-      notice: () => undefined,
+      info: () => {
+        return undefined;
+      },
+      notice: () => {
+        return undefined;
+      },
     },
     github: {
       graphql: (_mutation: string, variables: { input: unknown }) => {
@@ -214,8 +241,8 @@ void test("Branchkeeper commits only the formatted files", async () => {
       },
       rest: {
         pulls: {
-          get: () =>
-            Promise.resolve({
+          get: () => {
+            return Promise.resolve({
               data: {
                 base: { ref: "main", sha: baseSha },
                 head: {
@@ -227,7 +254,8 @@ void test("Branchkeeper commits only the formatted files", async () => {
                 state: "open",
                 user: { login: "dependabot[bot]" },
               },
-            }),
+            });
+          },
         },
         repos: {
           getContent: ({ path, ref }: { path: string; ref: string }) => {
@@ -258,7 +286,11 @@ void test("Branchkeeper commits only the formatted files", async () => {
     },
     require: (specifier: string) => {
       assert.strictEqual(specifier, "node:fs");
-      return { readFileSync: () => payload };
+      return {
+        readFileSync: () => {
+          return payload;
+        },
+      };
     },
   });
 
@@ -300,7 +332,11 @@ void test("Branchkeeper revalidates eligibility before writing formatted files",
     await runWorkflowJavaScript(step, {
       Buffer,
       context: { repo: { owner: "zemd", repo: "js" } },
-      core: { info: () => undefined },
+      core: {
+        info: () => {
+          return undefined;
+        },
+      },
       github: {
         graphql: () => {
           wrote = true;
@@ -308,8 +344,8 @@ void test("Branchkeeper revalidates eligibility before writing formatted files",
         },
         rest: {
           pulls: {
-            get: () =>
-              Promise.resolve({
+            get: () => {
+              return Promise.resolve({
                 data: {
                   base: { ref: "main" },
                   head: {
@@ -321,7 +357,8 @@ void test("Branchkeeper revalidates eligibility before writing formatted files",
                   state: "open",
                   user: { login: author },
                 },
-              }),
+              });
+            },
           },
           repos: {
             getContent: () => {
@@ -338,7 +375,13 @@ void test("Branchkeeper revalidates eligibility before writing formatted files",
           VALIDATED_UPDATE_FILE: "/tmp/oxfmt-update-validated.json",
         },
       },
-      require: () => ({ readFileSync: () => payload }),
+      require: () => {
+        return {
+          readFileSync: () => {
+            return payload;
+          },
+        };
+      },
     });
 
     assert.strictEqual(wrote, false, `${author} on ${headRef} must not receive a commit`);

@@ -45,7 +45,9 @@ export class GCPSimpleWrapper implements LoggerWrapper {
     ];
 
     const meta: Record<string, any> = payload.data
-      .filter((d) => typeof d === "object" && d !== null && !(d instanceof Error))
+      .filter((d) => {
+        return typeof d === "object" && d !== null && !(d instanceof Error);
+      })
       .reduce((acc, d) => {
         return Object.assign(acc, d);
       }, {});

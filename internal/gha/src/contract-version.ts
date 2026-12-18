@@ -1,5 +1,6 @@
-import type { AppliedRelease } from "./pnpm.ts";
 import { isReleaseVersion, parseVersion } from "./semver.ts";
+
+import type { AppliedRelease } from "./pnpm.ts";
 
 export type ContractBump = "major" | "minor" | "patch";
 
@@ -45,10 +46,14 @@ const frontmatter = (source: string): string => {
 const packageBump = (source: string, packageName: string): ContractBump | undefined => {
   for (const line of frontmatter(source).split(/\r?\n/)) {
     const separator = line.indexOf(":");
-    if (separator < 0 || scalar(line.slice(0, separator)) !== packageName) continue;
+    if (separator < 0 || scalar(line.slice(0, separator)) !== packageName) {
+      continue;
+    }
 
     const bump = scalar(line.slice(separator + 1));
-    if (bump === "major" || bump === "minor" || bump === "patch") return bump;
+    if (bump === "major" || bump === "minor" || bump === "patch") {
+      return bump;
+    }
   }
 
   return undefined;
@@ -60,8 +65,12 @@ export const bumpContractVersion = (version: string, bump: ContractBump): string
   }
 
   const parsed = parseVersion(version);
-  if (bump === "major") return `${parsed.major + 1}.0.0`;
-  if (bump === "minor") return `${parsed.major}.${parsed.minor + 1}.0`;
+  if (bump === "major") {
+    return `${parsed.major + 1}.0.0`;
+  }
+  if (bump === "minor") {
+    return `${parsed.major}.${parsed.minor + 1}.0`;
+  }
   return `${parsed.major}.${parsed.minor}.${parsed.patch + 1}`;
 };
 
@@ -73,20 +82,24 @@ export const planContractVersion = (
     const bump = packageBump(intent.source, manifest.name);
     return bump === undefined ? [] : [{ id: intent.id, bump }];
   });
-  if (releases.length === 0) return undefined;
+  if (releases.length === 0) {
+    return undefined;
+  }
 
-  const bump = releases.reduce<ContractBump>(
-    (highest, release) =>
-      BUMP_PRIORITY[release.bump] > BUMP_PRIORITY[highest] ? release.bump : highest,
-    releases[0]?.bump ?? "patch",
-  );
+  const bump = releases.reduce<ContractBump>((highest, release) => {
+    return BUMP_PRIORITY[release.bump] > BUMP_PRIORITY[highest] ? release.bump : highest;
+  }, releases[0]?.bump ?? "patch");
 
   return {
     name: manifest.name,
     currentVersion: manifest.version,
     newVersion: bumpContractVersion(manifest.version, bump),
     bump,
-    intentIds: releases.map(({ id }) => id).sort(),
+    intentIds: releases
+      .map(({ id }) => {
+        return id;
+      })
+      .sort(),
   };
 };
 
@@ -94,7 +107,9 @@ export const reconcileContractRelease = (
   releases: readonly AppliedRelease[],
   plan: ContractVersionPlan,
 ): readonly AppliedRelease[] => {
-  const matching = releases.filter(({ name }) => name === plan.name);
+  const matching = releases.filter(({ name }) => {
+    return name === plan.name;
+  });
   if (matching.length !== 1) {
     throw new Error(
       `pnpm version reported ${matching.length} releases for ${plan.name}; expected exactly one`,
@@ -102,7 +117,9 @@ export const reconcileContractRelease = (
   }
 
   const release = matching[0];
-  if (!release) throw new Error(`pnpm version did not report ${plan.name}`);
+  if (!release) {
+    throw new Error(`pnpm version did not report ${plan.name}`);
+  }
 
   if (release.currentVersion !== plan.currentVersion || release.newVersion !== plan.newVersion) {
     throw new Error(

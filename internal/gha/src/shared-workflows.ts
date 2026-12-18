@@ -1,6 +1,7 @@
 import { changelogEntry } from "./changelog.ts";
-import type { GitHubApi } from "./github.ts";
 import { isReleaseVersion } from "./semver.ts";
+
+import type { GitHubApi } from "./github.ts";
 
 export interface SharedReleaseBody {
   readonly repository: string;
@@ -84,7 +85,9 @@ const putTag = async (
   force: boolean,
 ): Promise<boolean> => {
   const created = await api.createRef(`refs/tags/${tag}`, sha);
-  if (created.ok) return true;
+  if (created.ok) {
+    return true;
+  }
 
   if (!force) {
     console.error(`failed to create tag ${tag}:`, created.payload);
@@ -92,7 +95,9 @@ const putTag = async (
   }
 
   const updated = await api.updateRef(`refs/tags/${tag}`, sha);
-  if (updated.ok) return true;
+  if (updated.ok) {
+    return true;
+  }
 
   console.error(`failed to move tag ${tag}:`, updated.payload);
   return false;
@@ -133,8 +138,12 @@ export const releaseSharedWorkflows = async ({
 
   const previousTag =
     releases
-      .filter((release) => isReleaseVersion(release.tag_name.replace(/^v/, "")))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.tag_name ?? "";
+      .filter((release) => {
+        return isReleaseVersion(release.tag_name.replace(/^v/, ""));
+      })
+      .sort((a, b) => {
+        return b.created_at.localeCompare(a.created_at);
+      })[0]?.tag_name ?? "";
 
   const created = await api.createRelease({
     tag,

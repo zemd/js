@@ -1,14 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
-
 import { requireEnv } from "../env.ts";
 import { releasePublishedPackages } from "../github-releases.ts";
 import { parsePackageArtifactManifest } from "../package-artifact.ts";
 import { parsePublishSummary } from "../pnpm.ts";
-import type { Command } from "./command.ts";
 import { apiFromEnv } from "./context.ts";
 
-const readSummary = (path: string) =>
-  existsSync(path) ? parsePublishSummary(readFileSync(path, "utf8")) : [];
+import type { Command } from "./command.ts";
+
+const readSummary = (path: string) => {
+  return existsSync(path) ? parsePublishSummary(readFileSync(path, "utf8")) : [];
+};
 
 // Tags the submitted commit once per package and publishes a single combined
 // GitHub release that distinguishes published and staged versions.

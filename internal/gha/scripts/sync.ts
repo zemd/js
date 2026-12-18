@@ -30,14 +30,28 @@ export const defaultSyncPaths: SyncPaths = {
 };
 
 const defaultIo: SyncIo = {
-  log: (message: string): void => console.log(message),
-  error: (message: string): void => console.error(message),
+  log: (message: string): void => {
+    return console.log(message);
+  },
+  error: (message: string): void => {
+    return console.error(message);
+  },
 };
 
 export const parseSyncMode = (args: readonly string[]): SyncMode => {
-  if (args.length === 0) return "write";
-  if (args.length === 1 && args[0] === "--check") return "check";
-  throw new Error(`Unknown sync argument(s): ${args.map((arg) => JSON.stringify(arg)).join(" ")}`);
+  if (args.length === 0) {
+    return "write";
+  }
+  if (args.length === 1 && args[0] === "--check") {
+    return "check";
+  }
+  throw new Error(
+    `Unknown sync argument(s): ${args
+      .map((arg) => {
+        return JSON.stringify(arg);
+      })
+      .join(" ")}`,
+  );
 };
 
 export const expectedBundleContents = (paths: SyncPaths): Buffer => {
@@ -51,9 +65,13 @@ export const expectedBundleContents = (paths: SyncPaths): Buffer => {
 };
 
 const unexpectedEntries = (paths: SyncPaths): string[] => {
-  if (!existsSync(paths.targetDirectory)) return [];
+  if (!existsSync(paths.targetDirectory)) {
+    return [];
+  }
   return readdirSync(paths.targetDirectory)
-    .filter((entry) => entry !== BUNDLE_FILENAME)
+    .filter((entry) => {
+      return entry !== BUNDLE_FILENAME;
+    })
     .sort();
 };
 
@@ -71,7 +89,11 @@ export const checkSynchronizedBundle = (paths: SyncPaths = defaultSyncPaths): vo
   const unexpected = unexpectedEntries(paths);
   if (unexpected.length > 0) {
     issues.push(
-      `unexpected generated entries: ${unexpected.map((entry) => JSON.stringify(entry)).join(", ")}`,
+      `unexpected generated entries: ${unexpected
+        .map((entry) => {
+          return JSON.stringify(entry);
+        })
+        .join(", ")}`,
     );
   }
 

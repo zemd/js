@@ -12,11 +12,11 @@ pnpm add @logtown/hono
 ## Usage
 
 ```typescript
-import { registerWrapper, SimpleConsoleWrapper } from "logtown";
+import { serve, type HttpBindings } from "@hono/node-server";
+import { getConnInfo } from "@hono/node-server/conninfo";
 import { loggerHttp } from "@logtown/hono";
 import { Hono } from "hono";
-import { getConnInfo } from "@hono/node-server/conninfo";
-import { serve, type HttpBindings } from "@hono/node-server";
+import { registerWrapper, SimpleConsoleWrapper } from "logtown";
 
 registerWrapper(SimpleConsoleWrapper);
 

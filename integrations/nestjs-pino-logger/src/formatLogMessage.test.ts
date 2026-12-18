@@ -1,7 +1,6 @@
+import { formatLogMessage } from "@zemd/nestjs-pino-logger";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
-import { formatLogMessage } from "@zemd/nestjs-pino-logger";
 
 void describe("formatLogMessage", () => {
   void it("combines interpolation values into one plain message", () => {

@@ -1,9 +1,10 @@
 import { Inject, Injectable, type LoggerService, type LogLevel } from "@nestjs/common";
-import type { Logger as PinoLogger } from "pino";
-import { PINO_LOGGER_INSTANCE, PinoMessageSymbol } from "./logger.constants";
-import type { PinoMessage } from "./buildPinoMessage";
 import { formatLogMessage } from "./formatLogMessage";
+import { PINO_LOGGER_INSTANCE, PinoMessageSymbol } from "./logger.constants";
 import { parseNestLogCall } from "./nest-log-call";
+
+import type { PinoMessage } from "./buildPinoMessage";
+import type { Logger as PinoLogger } from "pino";
 
 export type NestLogLevel = LogLevel;
 

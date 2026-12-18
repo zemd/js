@@ -7,9 +7,9 @@
 import * as fc from "fast-check";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-
 import { compose, header, json, method, pathSegment, prefix, query } from "./index.ts";
-import type { TFetchFn } from "./type.ts";
+
+import type { TFetchFn } from "./legacy/type.ts";
 
 const URL_TEMPLATES = [
   "https://example.com/a/b?x=1",

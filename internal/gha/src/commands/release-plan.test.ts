@@ -1,14 +1,15 @@
+import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { releasePlan } from "./release-plan.ts";
 
 void test("creates and validates the data-only release plan artifact", async (context) => {
   const root = mkdtempSync(join(tmpdir(), "release-plan-command-"));
-  context.after(() => rmSync(root, { recursive: true, force: true }));
+  context.after(() => {
+    return rmSync(root, { recursive: true, force: true });
+  });
   const workspacePath = join(root, "pnpm-workspace.json");
   const contractPath = join(root, "contract-package.json");
   const artifact = join(root, "artifact");

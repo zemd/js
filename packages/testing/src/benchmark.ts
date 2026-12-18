@@ -78,16 +78,21 @@ const assertFiniteNumber = (name: string, value: number): void => {
   }
 };
 
-const isThenable = (value: unknown): value is PromiseLike<unknown> =>
-  value !== null &&
-  (typeof value === "object" || typeof value === "function") &&
-  "then" in value &&
-  typeof value.then === "function";
+const isThenable = (value: unknown): value is PromiseLike<unknown> => {
+  return (
+    value !== null &&
+    (typeof value === "object" || typeof value === "function") &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
+};
 
 const runSynchronousTask = (task: () => unknown): void => {
   const result = task();
   if (isThenable(result)) {
-    void Promise.resolve(result).catch(() => undefined);
+    void Promise.resolve(result).catch(() => {
+      return undefined;
+    });
     throw new TypeError("benchmark task must be synchronous");
   }
 };

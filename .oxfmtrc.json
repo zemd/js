@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "rules": {
+    "arrowParens": "always"
+  },
+  "sortPackageJson": true,
+  "sortTailwindcss": {},
+  "sortImports": {
+    "newlinesBetween": false,
+    "groups": [
+      ["value-builtin", "value-external"],
+      ["value-internal", "value-parent", "value-sibling", "value-index"],
+      { "newlinesBetween": true },
+      "type-import",
+      "unknown"
+    ]
+  },
+  "ignorePatterns": [
+    ".DS_Store",
+    ".idea/",
+    "**/.next/",
+    "**/.swc/",
+    "**/.turbo/",
+    "coverage/",
+    "**/dist/",
+    "**/out/",
+    "build/",
+    "test-results/",
+    "*.log",
+    "*.pem",
+    ".env*.local",
+    ".pnp",
+    ".pnp.js",
+    ".sentryclirc",
+    "npm-debug.log*",
+    "pnpm-lock.yaml",
+    "test-report.xml",
+    "tsconfig.tsbuildinfo",
+    "CODEOWNERS"
+  ]
+}

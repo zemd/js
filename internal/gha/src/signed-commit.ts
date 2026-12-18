@@ -84,18 +84,21 @@ const isChangesetDeletion = (path: string): boolean => {
 };
 
 const isPortablePackageMetadataPath = (path: string): boolean => {
-  if (path === "package.json" || path === "CHANGELOG.md") return true;
+  if (path === "package.json" || path === "CHANGELOG.md") {
+    return true;
+  }
   const segments = path.split("/");
   const filename = segments.pop();
   return (
     (filename === "package.json" || filename === "CHANGELOG.md") &&
     segments.length > 0 &&
-    segments.every(
-      (segment) =>
+    segments.every((segment) => {
+      return (
         segment !== "node_modules" &&
         !segment.startsWith(".") &&
-        /^[A-Za-z0-9@_][A-Za-z0-9@._-]*$/.test(segment),
-    )
+        /^[A-Za-z0-9@_][A-Za-z0-9@._-]*$/.test(segment)
+      );
+    })
   );
 };
 
@@ -244,7 +247,9 @@ export const parseFileChanges = (source: string): FileChanges => {
     if (!isPortableReleaseAddition(path)) {
       throw new Error(`unexpected release addition: ${path}`);
     }
-    if (paths.has(path)) throw new Error(`duplicate release path: ${path}`);
+    if (paths.has(path)) {
+      throw new Error(`duplicate release path: ${path}`);
+    }
     paths.add(path);
 
     const contents = Buffer.from(item["contents"], "base64");
@@ -271,7 +276,9 @@ export const parseFileChanges = (source: string): FileChanges => {
     if (!isChangesetDeletion(path)) {
       throw new Error(`unexpected release deletion: ${path}`);
     }
-    if (paths.has(path)) throw new Error(`duplicate release path: ${path}`);
+    if (paths.has(path)) {
+      throw new Error(`duplicate release path: ${path}`);
+    }
     paths.add(path);
     return { path };
   });

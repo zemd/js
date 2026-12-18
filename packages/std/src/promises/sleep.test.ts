@@ -1,6 +1,6 @@
+import { advanceTimersByTime, getRejection } from "@zemd/testing";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { advanceTimersByTime, getRejection } from "@zemd/testing";
 import { sleep } from "./sleep.ts";
 
 const rejectionError = async (promise: PromiseLike<unknown>): Promise<Error> => {

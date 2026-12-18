@@ -1,11 +1,10 @@
+import PinoPrettyTransport, {
+  type PinoPrettyTransportOptions,
+} from "@zemd/nestjs-pino-logger/pino-pretty-transport";
 import assert from "node:assert/strict";
 import { PassThrough } from "node:stream";
 import { text } from "node:stream/consumers";
 import { describe, it } from "node:test";
-
-import PinoPrettyTransport, {
-  type PinoPrettyTransportOptions,
-} from "@zemd/nestjs-pino-logger/pino-pretty-transport";
 
 const renderLogs = async (
   logs: readonly Record<string, unknown>[],

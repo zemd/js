@@ -13,11 +13,13 @@ export function stubEnvironment(
   context: TestContext,
   values: Readonly<Record<string, string | undefined>>,
 ): () => void {
-  const originals = Object.entries(values).map(([key]) => ({
-    key,
-    existed: Object.hasOwn(process.env, key),
-    value: process.env[key],
-  }));
+  const originals = Object.entries(values).map(([key]) => {
+    return {
+      key,
+      existed: Object.hasOwn(process.env, key),
+      value: process.env[key],
+    };
+  });
 
   const restore = registerRestore(context, () => {
     for (const original of originals) {

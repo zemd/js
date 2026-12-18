@@ -1,15 +1,16 @@
+import { stubEnvironment } from "@zemd/testing";
 import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
-import { stubEnvironment } from "@zemd/testing";
-
 import { releasePrArtifact } from "./release-pr-artifact.ts";
 
 void test("lets collectChanges reject git status output larger than Node's default buffer", (context) => {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), "gha-release-pr-artifact-command-")));
-  context.after(() => rmSync(directory, { force: true, recursive: true }));
+  context.after(() => {
+    return rmSync(directory, { force: true, recursive: true });
+  });
 
   const bin = join(directory, "bin");
   const artifact = join(directory, "artifact");
@@ -31,8 +32,7 @@ void test("lets collectChanges reject git status output larger than Node's defau
   chmodSync(git, 0o755);
   stubEnvironment(context, { PATH: `${bin}${delimiter}${process.env["PATH"] ?? ""}` });
 
-  assert.throws(
-    () => releasePrArtifact.run([workspace, body, artifact]),
-    /release contains more than 1000 files/,
-  );
+  assert.throws(() => {
+    return releasePrArtifact.run([workspace, body, artifact]);
+  }, /release contains more than 1000 files/);
 });

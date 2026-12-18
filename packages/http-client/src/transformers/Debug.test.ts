@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { Debug, HttpClient } from "../index.ts";
+import { Debug, HttpClient, HttpError } from "../index.ts";
 
 void describe("Debug.make", () => {
   void it("logs effective request metadata before forwarding without consuming the body", async (context) => {
@@ -44,7 +44,9 @@ void describe("Debug.make", () => {
 
   void it("propagates logger failures without sending the request", async (context) => {
     const failure = new Error("logger failed");
-    const fetch = context.mock.fn(async () => new Response());
+    const fetch = context.mock.fn(async () => {
+      return new Response();
+    });
     const client = HttpClient.make(
       [
         Debug.make(() => {
@@ -54,7 +56,9 @@ void describe("Debug.make", () => {
       fetch,
     );
 
-    await assert.rejects(client("https://example.com"), (error: unknown) => error === failure);
+    await assert.rejects(client("https://example.com"), (error: unknown) => {
+      return HttpError.is(error, "unexpected") && error.cause.originalError === failure;
+    });
     assert.strictEqual(fetch.mock.callCount(), 0);
   });
 });
