@@ -76,6 +76,11 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      # Type-aware linting resolves workspace packages through their `dist/`
+      # exports, so they must be built first.
+      - name: Build
+        run: pnpm run build
+
       - name: Lint
         run: pnpm run lint-check
 
