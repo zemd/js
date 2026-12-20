@@ -12,9 +12,9 @@ versioning:
     storage: repository
 
 catalog:
-  "@types/node": 26.6.11
-  fast-check: 5.0.0-beta
-  tsdown: 0.23.9
+  "@types/node": 26.6.12
+  fast-check: 5.0.0-beta.2
+  tsdown: 0.23.10
   typescript: 7.0.2
   zod: 4.6.7
 
