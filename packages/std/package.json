@@ -80,7 +80,7 @@
     "@zemd/testing": "workspace:*",
     "@zemd/tsconfig": "workspace:*",
     "fast-check": "catalog:",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "tsdown": "catalog:",
     "typescript": "catalog:"
   }
