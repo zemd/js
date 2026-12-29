@@ -241,8 +241,8 @@ importers:
         specifier: 5.4.4
         version: 5.4.4
       ts-morph:
-        specifier: 29.0.1
-        version: 29.0.1
+        specifier: 29.1.0
+        version: 29.1.0
       tsdown:
         specifier: 'catalog:'
         version: 0.23.11(publint@0.3.25)(typescript@7.1.2)
@@ -285,8 +285,8 @@ importers:
         version: 2.1.3
     devDependencies:
       '@nestjs/common':
-        specifier: 12.7.4
-        version: 12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.6
+        version: 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@types/ms':
         specifier: 2.1.0
         version: 2.1.0
@@ -413,8 +413,8 @@ importers:
         specifier: workspace:*
         version: link:../tsconfig
       hono:
-        specifier: 5.0.4
-        version: 5.0.4
+        specifier: 5.0.5
+        version: 5.0.5
       logtown:
         specifier: workspace:*
         version: link:../logtown
@@ -503,8 +503,8 @@ packages:
     resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
     engines: {node: '>=8'}
 
-  '@nestjs/common@12.7.4':
-    resolution: {integrity: sha512-OFNqo1vixwomOt4TfQU2RPmBWsnduAQvokbe8iRc+FVQkY+GTdaM35aN10VqhkvdlM8TodLJdCCyCZ0Apa21/A==}
+  '@nestjs/common@12.7.6':
+    resolution: {integrity: sha512-axI2hJGeunoKLQl4NA2edD95sVsWueJF24IrWbXSzJ0qT96sAW/x3qutxds6DXDiQad/AKdRUg+QM+QAmgqIVw==}
     peerDependencies:
       class-transformer: '>=0.4.1'
       class-validator: '>=0.13.2'
@@ -1201,8 +1201,8 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  hono@5.0.4:
-    resolution: {integrity: sha512-W/f29eDpgufXaNC7fciTRv5kWzK8clsJ5a6iK2qqqFA/z+t+Px7XkzV57TTwwOPLZEi2eCzYBEePyJ/vHQQ4nQ==}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
     engines: {node: '>=22.12.0'}
 
   hookable@6.1.2:
@@ -1437,8 +1437,8 @@ packages:
     resolution: {integrity: sha512-FxXI5//am2o0yQYSKpBU+suNWz6sQOL4Mtx8joVCQ506nnf8V/S/l+9iSH2FwDLK4EyHHf0eVv6U3P6okpKWdw==}
     engines: {node: '>=14.16'}
 
-  ts-morph@29.0.1:
-    resolution: {integrity: sha512-4ETdNsqIwDVdn9t28qxSLvn3hcvBU6TQ8pWq/vJ9J8ZWjORNyAd0nHAI7DYGQpza9BXpZRC0QH1cOLN/Ntrinw==}
+  ts-morph@29.1.0:
+    resolution: {integrity: sha512-RZzXwnYyWvrgAkuDwom7zz6WsSjzY3/P6kw5cAhhl8efMpsKvC0DMZ4KgKJj2oWVmsIvCDGjrsfFPKNntm1zYg==}
 
   tsdown@0.23.11:
     resolution: {integrity: sha512-xxQ5u3Lnn0l32cQ34RvQOeY6TBpkTnNkYWaSE72tM8GsiO9I2qILBqanHJauJpTe9H5jzcLfAED0HSVoifRDXw==}
@@ -1538,7 +1538,7 @@ snapshots:
 
   '@lukeed/csprng@1.1.0': {}
 
-  '@nestjs/common@12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/common@12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       file-type: 22.3.0
@@ -1936,7 +1936,7 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  hono@5.0.4: {}
+  hono@5.0.5: {}
 
   hookable@6.1.2: {}
 
@@ -2185,7 +2185,7 @@ snapshots:
       '@tokenizer/token': 1.0.0
       ieee754: 1.2.1
 
-  ts-morph@29.0.1:
+  ts-morph@29.1.0:
     dependencies:
       '@ts-morph/common': 0.30.0
       code-block-writer: 13.0.3
