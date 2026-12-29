@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { get } from "./get.ts";
+import * as Objects from "./Objects.ts";
 
 void describe("get function", () => {
   // Test basic object property access
   void it("should get a property from an object", () => {
     const obj = { name: "John", age: 30 };
-    assert.strictEqual(get(obj, "name"), "John");
-    assert.strictEqual(get(obj, "age"), 30);
+    assert.strictEqual(Objects.get(obj, "name"), "John");
+    assert.strictEqual(Objects.get(obj, "age"), 30);
   });
 
   // Test nested object property access
@@ -21,16 +21,16 @@ void describe("get function", () => {
         },
       },
     };
-    assert.strictEqual(get(obj, "user.name"), "John");
-    assert.strictEqual(get(obj, "user.details.age"), 30);
-    assert.strictEqual(get(obj, "user.details.address.city"), "New York");
+    assert.strictEqual(Objects.get(obj, "user.name"), "John");
+    assert.strictEqual(Objects.get(obj, "user.details.age"), 30);
+    assert.strictEqual(Objects.get(obj, "user.details.address.city"), "New York");
   });
 
   // Test with non-existent properties
   void it("should return null for non-existent properties", () => {
     const obj = { name: "John", age: 30 };
-    assert.strictEqual(get(obj, "address"), null);
-    assert.strictEqual(get(obj, "job.title"), null);
+    assert.strictEqual(Objects.get(obj, "address"), null);
+    assert.strictEqual(Objects.get(obj, "job.title"), null);
   });
 
   // Test with null/undefined values
@@ -42,24 +42,24 @@ void describe("get function", () => {
         notifications: undefined,
       },
     };
-    assert.strictEqual(get(obj, "details"), null);
-    assert.strictEqual(get(obj, "details.prop"), null);
-    assert.strictEqual(get(obj, "settings.notifications"), null);
+    assert.strictEqual(Objects.get(obj, "details"), null);
+    assert.strictEqual(Objects.get(obj, "details.prop"), null);
+    assert.strictEqual(Objects.get(obj, "settings.notifications"), null);
   });
 
   // Test with non-object argument
   void it("should throw TypeError when first argument is not an object", () => {
     assert.throws(() => {
-      return get("not an object" as any, "property");
+      return Objects.get("not an object" as any, "property");
     }, TypeError);
     assert.throws(() => {
-      return get(42 as any, "property");
+      return Objects.get(42 as any, "property");
     }, TypeError);
     assert.throws(() => {
-      return get(null as any, "property");
+      return Objects.get(null as any, "property");
     }, TypeError);
     assert.throws(() => {
-      return get(undefined as any, "property");
+      return Objects.get(undefined as any, "property");
     }, TypeError);
   });
 
@@ -89,20 +89,20 @@ void describe("get function", () => {
       },
     };
 
-    const theme = get(user, "settings.theme");
+    const theme = Objects.get(user, "settings.theme");
     assert.strictEqual(theme, "dark");
 
-    const language = get(user, "settings.preferences.language");
+    const language = Objects.get(user, "settings.preferences.language");
     assert.strictEqual(language, "en");
 
-    const languageTyped: string | null = get(user, "settings.preferences.language");
+    const languageTyped: string | null = Objects.get(user, "settings.preferences.language");
     assert.strictEqual(languageTyped, "en");
 
     // Non-existent path should be typed as null
-    const nonExistent = get(user, "nonExistent.path");
+    const nonExistent = Objects.get(user, "nonExistent.path");
     assert.strictEqual(nonExistent, null);
     // Type assertion to ensure non-existent paths are typed as null
-    const nonExistentTyped: null = get(user, "nonExistent.path");
+    const nonExistentTyped: null = Objects.get(user, "nonExistent.path");
     assert.strictEqual(nonExistentTyped, null);
   });
 
@@ -132,26 +132,26 @@ void describe("get function", () => {
       },
     };
 
-    const theme = get(user, "settings.theme");
+    const theme = Objects.get(user, "settings.theme");
     assert.strictEqual(theme, "dark");
 
-    const language = get(user, "settings.preferences.language");
+    const language = Objects.get(user, "settings.preferences.language");
     assert.strictEqual(language, "en");
   });
 
   void it("should not reach properties inherited from the prototype chain", () => {
     const obj = { name: "John" };
 
-    assert.strictEqual(get(obj, "__proto__"), null);
-    assert.strictEqual(get(obj, "constructor"), null);
-    assert.strictEqual(get(obj, "constructor.prototype"), null);
-    assert.strictEqual(get(obj, "toString"), null);
+    assert.strictEqual(Objects.get(obj, "__proto__"), null);
+    assert.strictEqual(Objects.get(obj, "constructor"), null);
+    assert.strictEqual(Objects.get(obj, "constructor.prototype"), null);
+    assert.strictEqual(Objects.get(obj, "toString"), null);
   });
 
   void it("should reach an own property that shadows a prototype key", () => {
     const obj = JSON.parse('{"__proto__": {"polluted": true}}') as Record<string, unknown>;
 
-    assert.strictEqual(get(obj, "__proto__.polluted"), true);
+    assert.strictEqual(Objects.get(obj, "__proto__.polluted"), true);
     assert.strictEqual(({} as Record<string, unknown>)["polluted"], undefined);
   });
 });

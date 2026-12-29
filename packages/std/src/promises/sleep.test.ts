@@ -1,7 +1,7 @@
 import { advanceTimersByTime, getRejection } from "@zemd/testing";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { sleep } from "./sleep.ts";
+import * as Promises from "./Promises.ts";
 
 const rejectionError = async (promise: PromiseLike<unknown>): Promise<Error> => {
   const error = await getRejection(promise);
@@ -15,7 +15,7 @@ const rejectionError = async (promise: PromiseLike<unknown>): Promise<Error> => 
 void describe("sleep function", () => {
   void it("should resolve after the specified timeout", async (context) => {
     context.mock.timers.enable({ apis: ["setTimeout"] });
-    const promise = sleep(1000);
+    const promise = Promises.sleep(1000);
 
     await advanceTimersByTime(context.mock.timers, 1000);
 
@@ -23,13 +23,16 @@ void describe("sleep function", () => {
   });
 
   void it("should throw an error if timeout is not an integer", async () => {
-    await assert.rejects(sleep(Number.NaN), /Timeout must be a valid integer\./);
-    await assert.rejects(sleep("1000" as unknown as number), /Timeout must be a valid integer\./);
-    await assert.rejects(sleep(1000.5), /Timeout must be a valid integer\./);
+    await assert.rejects(Promises.sleep(Number.NaN), /Timeout must be a valid integer\./);
+    await assert.rejects(
+      Promises.sleep("1000" as unknown as number),
+      /Timeout must be a valid integer\./,
+    );
+    await assert.rejects(Promises.sleep(1000.5), /Timeout must be a valid integer\./);
   });
 
   void it("should include the received value in the error cause when timeout is invalid", async () => {
-    const error = await rejectionError(sleep("invalid" as unknown as number));
+    const error = await rejectionError(Promises.sleep("invalid" as unknown as number));
     assert.deepStrictEqual(error.cause, { received: "invalid" });
   });
 
@@ -38,7 +41,7 @@ void describe("sleep function", () => {
     controller.abort("test reason");
 
     await assert.rejects(
-      sleep(1000, controller.signal),
+      Promises.sleep(1000, controller.signal),
       /The sleep method was aborted before start\./,
     );
   });
@@ -47,14 +50,14 @@ void describe("sleep function", () => {
     const controller = new AbortController();
     controller.abort("test reason");
 
-    const error = await rejectionError(sleep(1000, controller.signal));
+    const error = await rejectionError(Promises.sleep(1000, controller.signal));
     assert.deepStrictEqual(error.cause, { cause: { reason: "test reason" } });
   });
 
   void it("should throw if AbortSignal is aborted during sleep", async (context) => {
     context.mock.timers.enable({ apis: ["setTimeout"] });
     const controller = new AbortController();
-    const promise = sleep(2000, controller.signal);
+    const promise = Promises.sleep(2000, controller.signal);
 
     await advanceTimersByTime(context.mock.timers, 500);
     controller.abort("aborted during sleep");
@@ -65,7 +68,7 @@ void describe("sleep function", () => {
   void it("should include the abort reason in the error cause when aborted during sleep", async (context) => {
     context.mock.timers.enable({ apis: ["setTimeout"] });
     const controller = new AbortController();
-    const promise = sleep(2000, controller.signal);
+    const promise = Promises.sleep(2000, controller.signal);
 
     await advanceTimersByTime(context.mock.timers, 500);
     controller.abort("aborted during sleep");
@@ -80,7 +83,7 @@ void describe("sleep function", () => {
     context.mock.timers.enable({ apis: ["setTimeout"] });
     const controller = new AbortController();
     const customError = new Error("Custom error");
-    const promise = sleep(2000, controller.signal);
+    const promise = Promises.sleep(2000, controller.signal);
 
     await advanceTimersByTime(context.mock.timers, 500);
     controller.abort(customError);
@@ -93,7 +96,7 @@ void describe("sleep function", () => {
     context.mock.timers.enable({ apis: ["setTimeout"] });
     const clearTimeoutSpy = context.mock.method(globalThis, "clearTimeout");
     const controller = new AbortController();
-    const promise = sleep(2000, controller.signal);
+    const promise = Promises.sleep(2000, controller.signal);
 
     await advanceTimersByTime(context.mock.timers, 500);
     controller.abort();

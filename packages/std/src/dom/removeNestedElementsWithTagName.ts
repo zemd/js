@@ -1,18 +1,18 @@
-import { isDocumentFragment } from "./check.ts";
-import { createElementWithTagNameIterator } from "./iterate/createElementWithTagNameIterator.ts";
+import * as Check from "./Check.ts";
+import * as Iterate from "./Iterate.ts";
 
 export const removeNestedElementsWithTagName = (
   node: DocumentFragment,
   tagName: string,
 ): DocumentFragment => {
-  if (!isDocumentFragment(node)) {
+  if (!Check.isDocumentFragment(node)) {
     throw new Error(
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
       `removeNestedElementsWithTagName can be used only with DocumentFragment. Received: ${node}`,
     );
   }
 
-  for (let currentElement of createElementWithTagNameIterator(node, tagName)) {
+  for (const currentElement of Iterate.elementsWithTagName(node, tagName)) {
     const newFragment = document.createDocumentFragment();
     newFragment.append(...currentElement.childNodes);
     currentElement.parentNode?.insertBefore(newFragment, currentElement);

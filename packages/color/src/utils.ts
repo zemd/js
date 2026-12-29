@@ -1,4 +1,4 @@
-import { clamp } from "@zemd/std-modules/math";
+import { Numbers } from "@zemd/std-modules/numbers";
 
 export const decodeSrgbChannel = (channel: number): number => {
   const value = channel / 255;
@@ -19,5 +19,5 @@ export const encodeLinearSrgbChannel = (channel: number): number => {
 };
 
 export const encodeLinearSrgbChannelTo8Bit = (channel: number): number => {
-  return Math.round(clamp(encodeLinearSrgbChannel(channel), 0, 1) * 255);
+  return Math.round(Numbers.clamp(encodeLinearSrgbChannel(channel), 0, 1) * 255);
 };

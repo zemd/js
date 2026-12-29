@@ -1,4 +1,4 @@
-import { clamp } from "@zemd/std-modules/math";
+import { Numbers } from "@zemd/std-modules/numbers";
 import { find_gamut_intersection } from "./find_gamut_intersection.ts";
 
 import type { MaxChroma } from "./schema/index.ts";
@@ -13,7 +13,7 @@ export const find_max_chroma = (color: MaxChroma): number => {
   };
   // => a^2 + b^2 = 1
 
-  const L0 = clamp(color.L, 0, 1);
+  const L0 = Numbers.clamp(color.L, 0, 1);
 
   const t = find_gamut_intersection({
     direction,

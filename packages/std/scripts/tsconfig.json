@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "display": "@zemd/std-modules Worker consumer",
+  "compilerOptions": {
+    "lib": ["ES2022", "WebWorker"],
+    "types": [],
+    "skipLibCheck": false
+  },
+  "include": ["worker.ts"]
+}

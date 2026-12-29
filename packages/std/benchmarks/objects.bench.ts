@@ -1,4 +1,4 @@
-import { merge } from "@zemd/std-modules/objects";
+import { Objects } from "@zemd/std-modules/objects";
 import { benchmark, formatBenchmarkResult, toBencherMetricFormat } from "@zemd/testing";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,7 +40,7 @@ const results = [
   benchmark(
     "merge shallow objects",
     () => {
-      checksum += Object.keys(merge(shallowDefaults, shallowOverrides)).length;
+      checksum += Object.keys(Objects.merge(shallowDefaults, shallowOverrides)).length;
     },
     {
       iterations: 10_000,
@@ -51,7 +51,7 @@ const results = [
   benchmark(
     "merge nested objects",
     () => {
-      checksum += Object.keys(merge(nestedDefaults, nestedOverrides)).length;
+      checksum += Object.keys(Objects.merge(nestedDefaults, nestedOverrides)).length;
     },
     {
       iterations: 10_000,

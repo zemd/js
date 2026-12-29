@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { merge } from "./merge.ts";
+import * as Objects from "./Objects.ts";
 
 void describe("Compatibility suite with deepmerge", () => {
   void test("add keys in target that do not exist at the root", () => {
     const src = { key1: "value1", key2: "value2" };
     const target = {};
-    const res = merge(target, src);
+    const res = Objects.merge(target, src);
 
     assert.deepStrictEqual(res, src);
     assert.deepStrictEqual(src, { key1: "value1", key2: "value2" });
@@ -23,7 +23,7 @@ void describe("Compatibility suite with deepmerge", () => {
     };
 
     assert.deepStrictEqual(target, { key1: "value1", key3: "value3" });
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("merge nested objects into target", () => {
@@ -54,7 +54,7 @@ void describe("Compatibility suite with deepmerge", () => {
       },
     });
 
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("replace simple key with nested object in target", () => {
@@ -77,7 +77,7 @@ void describe("Compatibility suite with deepmerge", () => {
     };
 
     assert.deepStrictEqual(target, { key1: "value1", key2: "value2" });
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("should add nested object in target", () => {
@@ -96,7 +96,7 @@ void describe("Compatibility suite with deepmerge", () => {
       },
     };
 
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("should replace object with simple key in target", () => {
@@ -117,7 +117,7 @@ void describe("Compatibility suite with deepmerge", () => {
       },
       key2: "value2",
     });
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("should replace objects with arrays", () => {
@@ -125,7 +125,7 @@ void describe("Compatibility suite with deepmerge", () => {
     const src = { key1: ["subkey"] };
     const expected = { key1: ["subkey"] };
 
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("should replace arrays with objects", () => {
@@ -133,7 +133,7 @@ void describe("Compatibility suite with deepmerge", () => {
     const src = { key1: { subkey: "one" } };
     const expected = { key1: { subkey: "one" } };
 
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("should replace dates with arrays", () => {
@@ -141,7 +141,7 @@ void describe("Compatibility suite with deepmerge", () => {
     const src = { key1: ["subkey"] };
     const expected = { key1: ["subkey"] };
 
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("should replace null with arrays", () => {
@@ -155,7 +155,7 @@ void describe("Compatibility suite with deepmerge", () => {
       key1: ["subkey"],
     };
 
-    assert.deepStrictEqual(merge(target, src), expected);
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
   });
 
   void test("should treat regular expressions like primitive values", () => {
@@ -163,8 +163,8 @@ void describe("Compatibility suite with deepmerge", () => {
     const src: Record<string, RegExp> = { key1: /efg/ };
     const expected: Record<string, RegExp> = { key1: /efg/ };
 
-    assert.deepStrictEqual(merge(target, src), expected);
-    assert.ok(merge<Record<"key1", RegExp>>(target, src).key1.test("efg"));
+    assert.deepStrictEqual(Objects.merge(target, src), expected);
+    assert.ok(Objects.merge<Record<"key1", RegExp>>(target, src).key1.test("efg"));
   });
 
   void test("should treat dates like primitives", () => {
@@ -179,7 +179,7 @@ void describe("Compatibility suite with deepmerge", () => {
     const expected = {
       key: tuesday,
     };
-    const actual = merge<Record<"key", Date>>(target, source);
+    const actual = Objects.merge<Record<"key", Date>>(target, source);
 
     assert.deepStrictEqual(actual, expected);
     assert.deepStrictEqual(actual.key.valueOf(), tuesday.valueOf());
@@ -197,9 +197,9 @@ void describe("Compatibility suite with deepmerge", () => {
       assert.strictEqual(typeof o.value, "undefined");
     }
 
-    hasUndefinedProperty(merge(target1, src));
-    hasUndefinedProperty(merge(target2, src));
-    hasUndefinedProperty(merge(target3, src));
+    hasUndefinedProperty(Objects.merge(target1, src));
+    hasUndefinedProperty(Objects.merge(target2, src));
+    hasUndefinedProperty(Objects.merge(target3, src));
   });
 
   void test("should omit unsafe own keys at every merged object depth", () => {
@@ -216,7 +216,7 @@ void describe("Compatibility suite with deepmerge", () => {
         writable: true,
         configurable: true,
       }) as Record<string, unknown>;
-      const actual = merge<Record<string, unknown>>({ safe: 1 }, hostile, {
+      const actual = Objects.merge<Record<string, unknown>>({ safe: 1 }, hostile, {
         nested: nestedHostile,
       });
       const nested = actual["nested"] as Record<string, unknown>;
@@ -249,7 +249,7 @@ void describe("Compatibility suite with deepmerge", () => {
       string,
       unknown
     >;
-    const actual = merge<Record<string, unknown>>({ safe: 1 }, hostile);
+    const actual = Objects.merge<Record<string, unknown>>({ safe: 1 }, hostile);
 
     assert.deepStrictEqual(actual, { safe: 1 });
     assert.strictEqual(Object.hasOwn(actual, "constructor"), false);
@@ -261,6 +261,6 @@ void describe("Compatibility suite with deepmerge", () => {
     const input = Object.create(base) as Record<string, unknown>;
     input["own"] = 2;
 
-    assert.deepStrictEqual(merge(input), { own: 2 });
+    assert.deepStrictEqual(Objects.merge(input), { own: 2 });
   });
 });

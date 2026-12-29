@@ -1,6 +1,6 @@
 {
   "name": "@zemd/std-modules",
-  "version": "0.1.3",
+  "version": "1.0.0",
   "description": "Standalone ECMAScript Modules for diverse use cases",
   "keywords": [
     "modules",
@@ -35,7 +35,13 @@
     },
     "./env": {
       "types": "./dist/env.d.mts",
-      "import": "./dist/env.mjs"
+      "workerd": "./dist/env.workerd.mjs",
+      "fastly": "./dist/env.fastly.mjs",
+      "deno": "./dist/env.deno.mjs",
+      "bun": "./dist/env.bun.mjs",
+      "edge-light": "./dist/env.edge-light.mjs",
+      "node": "./dist/env.node.mjs",
+      "default": "./dist/env.mjs"
     },
     "./errors": {
       "types": "./dist/errors.d.mts",
@@ -45,13 +51,17 @@
       "types": "./dist/invariant.d.mts",
       "import": "./dist/invariant.mjs"
     },
-    "./math": {
-      "types": "./dist/math.d.mts",
-      "import": "./dist/math.mjs"
+    "./numbers": {
+      "types": "./dist/numbers.d.mts",
+      "import": "./dist/numbers.mjs"
     },
     "./objects": {
       "types": "./dist/objects.d.mts",
       "import": "./dist/objects.mjs"
+    },
+    "./predicate": {
+      "types": "./dist/predicate.d.mts",
+      "import": "./dist/predicate.mjs"
     },
     "./promises": {
       "types": "./dist/promises.d.mts",
@@ -73,7 +83,7 @@
     "test": "node --test",
     "test-browser": "pnpm run build && playwright test",
     "test-coverage": "node --test --experimental-test-coverage \"--test-coverage-include=src/**/*.ts\" \"--test-coverage-exclude=src/**/*.test.ts\" \"--test-coverage-exclude=src/**/*.spec.ts\" --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage.lcov",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "catalog:",
