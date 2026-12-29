@@ -1,5 +1,11 @@
 # @zemd/testing
 
+## 1.1.2
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
 ## 1.1.1
 
 ### Patch Changes

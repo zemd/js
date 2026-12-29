@@ -1,6 +1,6 @@
 {
   "name": "@logtown/hono",
-  "version": "5.0.3",
+  "version": "5.0.4",
   "description": "Hono middleware for logging using logtown",
   "keywords": [
     "apache",

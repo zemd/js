@@ -1,5 +1,11 @@
 # @zemd/http-client
 
+## 8.0.1
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
 ## 8.0.0
 
 ### Major Changes

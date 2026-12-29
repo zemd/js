@@ -1,5 +1,11 @@
 # @zemd/nestjs-pino-logger
 
+## 3.0.2
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
 ## 3.0.1
 
 ### Patch Changes
