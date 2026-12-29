@@ -13,4 +13,4 @@
 "logtown": patch
 ---
 
-Update dependencies
+Update dependencies and build tooling.

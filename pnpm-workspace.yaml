@@ -33,4 +33,4 @@ permissions:
     skills: true
 skills:
   dirs:
-    - .agent/skills
+    - .agents/skills
