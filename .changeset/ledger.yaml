@@ -6,6 +6,10 @@
   dir: packages/logtown-hono
   intents:
     - fair-mangos-wait
+"@logtown/hono@5.0.4":
+  dir: packages/logtown-hono
+  intents:
+    - wise-camels-learn
 "@zemd/color@1.0.0":
   dir: packages/color
   intents:
@@ -14,6 +18,10 @@
   dir: packages/color
   intents:
     - fair-mangos-wait
+"@zemd/color@1.0.4":
+  dir: packages/color
+  intents:
+    - wise-camels-learn
 "@zemd/figma-rest-api@3.0.26":
   dir: http-clients/figma
   intents:
@@ -31,6 +39,10 @@
   dir: http-clients/figma
   intents:
     - http-client-9
+"@zemd/figma-rest-api@3.1.1":
+  dir: http-clients/figma
+  intents:
+    - wise-camels-learn
 "@zemd/flickr-rest-api@2.0.0":
   dir: http-clients/flickr
   intents:
@@ -48,6 +60,10 @@
   dir: http-clients/flickr
   intents:
     - http-client-9
+"@zemd/flickr-rest-api@2.1.1":
+  dir: http-clients/flickr
+  intents:
+    - wise-camels-learn
 "@zemd/gha@1.0.0":
   dir: internal/gha
   intents:
@@ -136,6 +152,10 @@
   dir: internal/gha
   intents:
     - shared-actions-103
+"@zemd/gha@4.0.9":
+  dir: internal/gha
+  intents:
+    - wise-camels-learn
 "@zemd/http-client@4.1.0":
   dir: packages/http-client
   intents:
@@ -157,10 +177,18 @@
   dir: packages/http-client
   intents:
     - http-client-9
+"@zemd/http-client@8.0.1":
+  dir: packages/http-client
+  intents:
+    - wise-camels-learn
 "@zemd/js@0.0.1":
   dir: ""
   intents:
     - fair-mangos-wait
+"@zemd/js@0.0.2":
+  dir: ""
+  intents:
+    - wise-camels-learn
 "@zemd/nestjs-pino-logger@2.0.0":
   dir: integrations/nestjs-pino-logger
   intents:
@@ -175,6 +203,10 @@
   dir: integrations/nestjs-pino-logger
   intents:
     - nestjs-pino-logger-nest-12-6
+"@zemd/nestjs-pino-logger@3.0.2":
+  dir: integrations/nestjs-pino-logger
+  intents:
+    - wise-camels-learn
 "@zemd/openapi@0.0.2":
   dir: packages/openapi
   intents:
@@ -183,6 +215,10 @@
   dir: packages/openapi
   intents:
     - fair-mangos-wait
+"@zemd/openapi@0.0.4":
+  dir: packages/openapi
+  intents:
+    - wise-camels-learn
 "@zemd/std-modules@0.1.0":
   dir: packages/std
   intents:
@@ -200,6 +236,11 @@
   dir: packages/std
   intents:
     - fair-mangos-wait
+"@zemd/std-modules@1.0.0":
+  dir: packages/std
+  intents:
+    - std-namespaces
+    - wise-camels-learn
 "@zemd/testing@1.0.0":
   dir: packages/testing
   intents:
@@ -212,6 +253,10 @@
   dir: packages/testing
   intents:
     - fair-mangos-wait
+"@zemd/testing@1.1.2":
+  dir: packages/testing
+  intents:
+    - wise-camels-learn
 "@zemd/tsconfig@2.1.0":
   dir: packages/tsconfig
   intents:
@@ -228,3 +273,7 @@ logtown@3.2.2:
   dir: packages/logtown
   intents:
     - fair-mangos-wait
+logtown@3.2.3:
+  dir: packages/logtown
+  intents:
+    - wise-camels-learn

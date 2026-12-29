@@ -1,5 +1,11 @@
 # @zemd/gha
 
+## 4.0.9
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
 ## 4.0.8
 
 ### Patch Changes

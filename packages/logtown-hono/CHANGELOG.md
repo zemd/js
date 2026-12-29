@@ -1,5 +1,14 @@
 # @logtown/hono
 
+## 5.0.4
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
+- Updated dependencies:
+  - logtown@3.2.3
+
 ## 5.0.3
 
 ### Patch Changes

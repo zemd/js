@@ -1,5 +1,11 @@
 # logtown
 
+## 3.2.3
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
 ## 3.2.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @zemd/color
 
+## 1.0.4
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
 ## 1.0.3
 
 ### Patch Changes

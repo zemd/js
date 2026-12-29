@@ -1,5 +1,14 @@
 # @zemd/flickr-rest-api
 
+## 2.1.1
+
+### Patch Changes
+
+- Update dependencies and build tooling.
+
+- Updated dependencies:
+  - @zemd/http-client@8.0.1
+
 ## 2.1.0
 
 ### Minor Changes
